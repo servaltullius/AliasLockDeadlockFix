@@ -44,7 +44,8 @@ namespace
 #ifdef ALDF_TEST_HOOKS
     constexpr REL::ID addAliasID{ 12046 };
     constexpr REL::ID removeAliasID{ 12047 };
-    constexpr std::ptrdiff_t iteratorLockCallOffset = 0x30;
+    constexpr REL::ID relayVisitID{ 54030 };
+    constexpr std::ptrdiff_t iteratorCallReturnOffset = 0x6A;
 #endif
 
     using Iterator = void (*)(RE::ExtraAliasInstanceArray*, void*);
@@ -241,14 +242,15 @@ SKSEPluginLoad(const SKSE::LoadInterface* skse)
         if (iniPath) {
             aldf::test::LoadSettings(*iniPath);
         }
-        SKSE::AllocTrampoline(64);
+        SKSE::AllocTrampoline(14);
         SKSE::GetMessagingInterface()->RegisterListener([](SKSE::MessagingInterface::Message* message) {
             if (message->type == SKSE::MessagingInterface::kDataLoaded) {
                 aldf::test::OnDataLoaded();
             }
         });
         // Everything that can throw runs before the first write, so a failure leaves the engine code untouched.
-        aldf::test::Install(enabled, { relayCall.address(), iterator.address() + iteratorLockCallOffset, iterator.address(),
+        aldf::test::Install(enabled, { iterator.address() + iteratorCallReturnOffset,
+                                           REL::Relocation<std::uintptr_t>{ relayVisitID }.address(),
                                            REL::Relocation<std::uintptr_t>{ addAliasID }.address(),
                                            REL::Relocation<std::uintptr_t>{ removeAliasID }.address() });
         if (enabled) {

@@ -16,17 +16,18 @@ namespace aldf::test
 {
     struct Sites
     {
-        std::uintptr_t relayCall;         // ID 12050+0x86, call 12720
-        std::uintptr_t iteratorLockCall;  // ID 12720+0x30, call BSReadWriteLock::LockForRead
-        std::uintptr_t originalIterator;  // ID 12720
-        std::uintptr_t addAlias;          // ID 12046, ExtraDataList alias instance add
-        std::uintptr_t removeAlias;       // ID 12047, ExtraDataList alias instance remove
+        std::uintptr_t iteratorCallReturn;  // ID 12720+0x6A, return address of its functor call (vtbl[1])
+        std::uintptr_t relayVisit;          // ID 54030, slot 1 of the EventRelayFunctor vtable (ID 217029)
+        std::uintptr_t addAlias;            // ID 12046, ExtraDataList alias instance add
+        std::uintptr_t removeAlias;         // ID 12047, ExtraDataList alias instance remove
     };
 
     void LoadSettings(const std::filesystem::path& iniPath);
 
-    // fixEnabled: the plugin's own relay replacement is installed at relayCall and calls RelayScope/HoldingReadGuard.
-    // Otherwise relayCall and iteratorLockCall get thin pass-through wrappers around the unchanged engine code.
+    // fixEnabled: the plugin's own relay replacement is installed at ID 12050+0x86 and calls RelayScope/HoldingReadGuard.
+    // Otherwise no engine code changes: slot 1 of the EventRelayFunctor vtable, which ID 12720 calls for each alias
+    // while it holds the alias array read lock, is replaced by a wrapper that holds B there.
+    // Returns false when the vtable slot is not ID 54030; the reproduction then stays off.
     bool Install(bool fixEnabled, const Sites& sites);
 
     void OnDataLoaded();

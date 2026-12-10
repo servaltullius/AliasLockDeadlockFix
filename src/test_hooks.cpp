@@ -3,6 +3,7 @@
 #define WIN32_LEAN_AND_MEAN
 #define NOMINMAX
 #include <Windows.h>
+#include <intrin.h>
 
 #include <atomic>
 #include <chrono>
@@ -16,7 +17,7 @@ namespace aldf::test
     namespace
     {
         using Clock = std::chrono::steady_clock;
-        using Iterator = void (*)(RE::ExtraAliasInstanceArray*, void*);
+        using VisitAlias = std::int32_t (*)(void*, const RE::BGSBaseAlias*);
         using AddAlias = void (*)(RE::ExtraDataList*, RE::TESQuest*, const RE::BGSBaseAlias*, void*);
         using RemoveAlias = void (*)(RE::ExtraDataList*, const RE::BGSBaseAlias*);
 
@@ -34,16 +35,15 @@ namespace aldf::test
         Settings settings;
         std::atomic<RE::TESGlobal*> armGlobal{ nullptr };
         std::atomic<RE::FormID> testEffect{ 0 };
-        bool fixMode{ false };
-        Iterator originalIterator{ nullptr };
         AddAlias addAlias{ nullptr };
         RemoveAlias removeAlias{ nullptr };
         std::atomic<RE::TESQuest*> fillQuest{ nullptr };
         std::uintptr_t eventRelayFunctorVtable{ 0 };
+        std::uintptr_t iteratorCallReturn{ 0 };  // vanilla mode: ID 12720+0x6A
+        VisitAlias originalVisit{ nullptr };     // vanilla mode: ID 54030, the vtable slot's original target
 
         // One trial: B announces it holds the alias array read lock, A announces it is about to take the list lock.
         std::atomic_bool trialActive{ false };  // one armed relay at a time
-        std::atomic_bool bHolding{ false };
         std::atomic_bool aEntered{ false };
         std::atomic<std::int64_t> bResumedAt{ 0 };  // Clock ticks; 0 = no relay waiting to return
         std::atomic_bool bReturned{ true };
@@ -62,6 +62,16 @@ namespace aldf::test
         };
         thread_local RelayState relay;
         thread_local int relayDepth{ 0 };
+
+        // Vanilla mode: the held relay on this thread, until ID 12720 has made its last call for that functor.
+        struct HeldRelay
+        {
+            void* functor{ nullptr };
+            int expected{ 0 };  // entries ID 12720 visits: non-null entries with a non-null alias
+            int visits{ 0 };
+            Clock::time_point heldAt{};
+        };
+        thread_local HeldRelay heldRelay;
 
         std::int64_t Now() { return Clock::now().time_since_epoch().count(); }
 
@@ -89,12 +99,13 @@ namespace aldf::test
             }
         }
 
-        bool IsMagicEffectApplyRelay(void* functor)
+        // The relayed event when functor relays the test effect's OnMagicEffectApply, otherwise nullptr.
+        const RE::TESMagicEffectApplyEvent* TestEffectEvent(void* functor)
         {
             std::uintptr_t vtable = 0;
             std::memcpy(&vtable, functor, sizeof(vtable));
             if (vtable != eventRelayFunctorVtable) {
-                return false;
+                return nullptr;
             }
             // SkyrimVM::EventRelayFunctor: +0x08 BSFixedString event name, +0x10 the event's arguments
             // (SkyrimVM::RelayEvent, ID 54033). MagicEffectApplyArguments: +0x08 the TESMagicEffectApplyEvent
@@ -104,17 +115,17 @@ namespace aldf::test
             const auto* name = reinterpret_cast<const RE::BSFixedString*>(bytes + 0x8);
             const char* text = name->c_str();
             if (!text || _stricmp(text, "OnMagicEffectApply") != 0) {
-                return false;
+                return nullptr;
             }
             const void* args = nullptr;
             std::memcpy(&args, bytes + 0x10, sizeof(args));
             if (!args) {
-                return false;
+                return nullptr;
             }
             const RE::TESMagicEffectApplyEvent* event = nullptr;
             std::memcpy(&event, static_cast<const std::byte*>(args) + 0x8, sizeof(event));
             const auto effect = testEffect.load(std::memory_order_acquire);
-            return event && effect != 0 && event->magicEffect == effect;
+            return event && effect != 0 && event->magicEffect == effect ? event : nullptr;
         }
 
         template <class Predicate>
@@ -132,24 +143,17 @@ namespace aldf::test
 
         void RunFill();
 
-        void OnAliasReadHeld(const RE::BSReadWriteLock* lock)
+        // B holds the alias array read lock and has taken this arming: start A, wait until A is inside ID 12046,
+        // hold a little longer so A reaches the array write lock, then let B go on. Returns when the hold began.
+        Clock::time_point HoldUntilAEnters(const void* array)
         {
-            if (!relay.armed || relay.held || !relay.array || lock != &relay.array->lock) {
-                return;
-            }
-            if (trialActive.exchange(true)) {
-                return;  // another relay of the test effect already took this arming
-            }
             Disarm();
-            relay.held = true;
-            relay.heldAt = Clock::now();
+            const auto heldAt = Clock::now();
             bThread = ::GetCurrentThreadId();
             bReturned = false;
             bResumedAt = 0;
             aEntered = false;
-            bHolding = true;
-            spdlog::info("[test] B holds the player's alias array read lock (array {}), starting A",
-                static_cast<const void*>(relay.array));
+            spdlog::info("[test] B holds the player's alias array read lock (array {}), starting A", array);
             bool started = false;
             try {
                 std::thread{ RunFill }.detach();
@@ -161,24 +165,74 @@ namespace aldf::test
             if (met) {
                 ::Sleep(static_cast<DWORD>(settings.afterEnterHoldMs));
             }
-            bHolding = false;
             bResumedAt = Now();
             trialActive = false;
             spdlog::info("[test] B resumes after {} ms ({}); calling the alias callbacks next",
-                std::chrono::duration_cast<std::chrono::milliseconds>(Clock::now() - relay.heldAt).count(),
+                std::chrono::duration_cast<std::chrono::milliseconds>(Clock::now() - heldAt).count(),
                 met ? "A entered" : (started ? "A never came, rendezvous timed out" : "A not started"));
+            return heldAt;
         }
 
-        void VanillaRelay(RE::ExtraAliasInstanceArray* array, void* functor)
+        void OnAliasReadHeld(const RE::BSReadWriteLock* lock)
         {
-            RelayScope scope{ array, functor };
-            originalIterator(array, functor);
+            if (!relay.armed || relay.held || !relay.array || lock != &relay.array->lock) {
+                return;
+            }
+            if (trialActive.exchange(true)) {
+                return;  // another relay of the test effect already took this arming
+            }
+            relay.held = true;
+            relay.heldAt = HoldUntilAEnters(relay.array);
         }
 
-        void LockForReadThenHold(RE::BSReadWriteLock* lock)
+        // One call of the held relay's functor has returned. ID 12720 stops after its last entry or on a result
+        // other than 1, and that is when the relay returns.
+        std::int32_t FinishHeldVisit(std::int32_t result)
         {
-            lock->LockForRead();
-            OnAliasReadHeld(lock);
+            if (++heldRelay.visits >= heldRelay.expected || result != 1) {
+                bReturned = true;
+                spdlog::info("[test] B relay returned after {} ms (callbacks={})",
+                    std::chrono::duration_cast<std::chrono::milliseconds>(Clock::now() - heldRelay.heldAt).count(),
+                    heldRelay.visits);
+                heldRelay = {};
+            }
+            return result;
+        }
+
+        // Vanilla mode: slot 1 of the EventRelayFunctor vtable. ID 12720 calls it for each alias while it holds the
+        // alias array read lock, so B holds inside the first call for the armed test effect on the player, and the
+        // engine code of IDs 12050 and 12720 stays byte for byte vanilla. An ordinary function with unwind data: a
+        // dump's stack walk passes through it to ID 12720's frame.
+        std::int32_t RelayFunctorVisit(void* functor, const RE::BGSBaseAlias* alias)
+        {
+            if (reinterpret_cast<std::uintptr_t>(_ReturnAddress()) != iteratorCallReturn) {
+                return originalVisit(functor, alias);
+            }
+            if (heldRelay.functor) {
+                // Only the held relay's own later calls count; a relay nested in one of its callbacks passes through.
+                return heldRelay.functor == functor ? FinishHeldVisit(originalVisit(functor, alias)) :
+                                                      originalVisit(functor, alias);
+            }
+            if (!Armed()) {
+                return originalVisit(functor, alias);
+            }
+            const auto* event = TestEffectEvent(functor);
+            const auto* player = RE::PlayerCharacter::GetSingleton();
+            if (!event || !player || event->target.get() != player || trialActive.exchange(true)) {
+                return originalVisit(functor, alias);
+            }
+            // ID 12720 keeps &array->lock at [rsp+0x40], and its call put the return address just below its rsp.
+            std::uintptr_t lock = 0;
+            std::memcpy(&lock, static_cast<const std::byte*>(_AddressOfReturnAddress()) + 8 + 0x40, sizeof(lock));
+            const auto* array = reinterpret_cast<const RE::ExtraAliasInstanceArray*>(lock - 0x28);
+            int expected = 0;
+            for (const auto* entry : array->aliases) {  // stable: ID 12720 holds the read lock
+                if (entry && entry->alias) {
+                    ++expected;
+                }
+            }
+            heldRelay = { functor, expected, 0, HoldUntilAEnters(array) };
+            return FinishHeldVisit(originalVisit(functor, alias));
         }
 
         // Thread A. The engine's own triggers for A (a quest start) and for B (a spell cast) both wait on the main
@@ -268,17 +322,30 @@ namespace aldf::test
 
     bool Install(bool fixEnabled, const Sites& sites)
     {
-        fixMode = fixEnabled;
-        eventRelayFunctorVtable = REL::Relocation<std::uintptr_t>{ RE::VTABLE_SkyrimVM__EventRelayFunctor[0] }.address();
-        originalIterator = reinterpret_cast<Iterator>(sites.originalIterator);
+        REL::Relocation<std::uintptr_t> vtable{ RE::VTABLE_SkyrimVM__EventRelayFunctor[0] };
+        eventRelayFunctorVtable = vtable.address();
+        iteratorCallReturn = sites.iteratorCallReturn;
         addAlias = reinterpret_cast<AddAlias>(sites.addAlias);
         removeAlias = reinterpret_cast<RemoveAlias>(sites.removeAlias);
         std::thread{ Watchdog }.detach();  // before any write: if it throws, nothing is patched
-        auto& trampoline = SKSE::GetTrampoline();
         if (!fixEnabled) {
-            trampoline.write_call<5>(sites.relayCall, VanillaRelay);
-            trampoline.write_call<5>(sites.iteratorLockCall, LockForReadThenHold);
-            spdlog::info("[test] vanilla mode: ID 12050+0x86 passes through to the unchanged ID 12720, whose LockForRead call at +0x30 is wrapped");
+            std::uintptr_t slot = 0;
+            std::memcpy(&slot, reinterpret_cast<const void*>(vtable.address() + sizeof(void*)), sizeof(slot));
+            if (slot != sites.relayVisit) {
+                spdlog::warn("[test] EventRelayFunctor vtable slot 1 is 0x{:X}, not ID 54030 (0x{:X}); the vanilla reproduction stays off",
+                    slot, sites.relayVisit);
+                return false;
+            }
+            DWORD64 imageBase = 0;
+            const bool unwind =
+                ::RtlLookupFunctionEntry(reinterpret_cast<DWORD64>(&RelayFunctorVisit), &imageBase, nullptr) != nullptr;
+            originalVisit = reinterpret_cast<VisitAlias>(slot);
+            vtable.write_vfunc(1, RelayFunctorVisit);
+            if (unwind) {
+                spdlog::info("[test] vanilla mode: engine code unchanged; EventRelayFunctor vtable (ID 217029) slot 1 (ID 54030) wrapped, unwind info found");
+            } else {
+                spdlog::warn("[test] vanilla mode: EventRelayFunctor vtable (ID 217029) slot 1 (ID 54030) wrapped, but the wrapper has no unwind info");
+            }
         }
         spdlog::info("[test] reproduction hooks installed (thread A calls ID 12046/12047, watchdog {} ms)", settings.watchdogMs);
         return true;
@@ -309,7 +376,7 @@ namespace aldf::test
             return;  // a relay nested inside a callback keeps the outer relay's state
         }
         relay = {};
-        if (!Armed() || !IsMagicEffectApplyRelay(functor)) {
+        if (!Armed() || !TestEffectEvent(functor)) {
             return;
         }
         // Read the player's alias array before taking the alias array lock: this takes the list read lock briefly.
@@ -328,12 +395,8 @@ namespace aldf::test
         }
         if (relay.held) {
             bReturned = true;
-            const auto ms = std::chrono::duration_cast<std::chrono::milliseconds>(Clock::now() - relay.heldAt).count();
-            if (fixMode) {
-                spdlog::info("[test] B relay returned after {} ms (callbacks={})", ms, relay.visits);
-            } else {
-                spdlog::info("[test] B relay returned after {} ms (engine iterator; callbacks not counted)", ms);
-            }
+            spdlog::info("[test] B relay returned after {} ms (callbacks={})",
+                std::chrono::duration_cast<std::chrono::milliseconds>(Clock::now() - relay.heldAt).count(), relay.visits);
         }
         relay = {};
     }

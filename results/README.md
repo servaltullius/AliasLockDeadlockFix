@@ -25,6 +25,18 @@
 - `run1.plugin.log` ~ `run4.plugin.log`: 각 실행의 플러그인 로그(멈춘 뒤 강제 종료 전에 복사).
 - `dumps.txt`: 각 실행의 SkyrimDiag Hang 덤프에서 뽑은 잠금 대기와 스택. 잠금 워드는 `{writerThread u32, lock u32}`이고, 리틀엔디언 8바이트로 적혀 있다(예: `24d6000001000080` = writer 0xD624 = 54820, lock 0x80000001). 실행 4는 SkyrimDiag PR #458 헬퍼로 찍어 별칭 배열 잠금 워드도 들어 있다(`[0000000001000000]` = writer 0, 읽기 1). 덤프 파일은 크기 때문에 저장소에 넣지 않았다. 원본은 MO2 `overwrite\SKSE\Plugins\Tullius Ctd Logs\`에 있다.
 
+## vanilla-vtable/ — 바닐라 모드, vtable 장치 (`EnableFix=false`, 2026-12-11 01:11~01:29)
+
+엔진 코드를 바꾸지 않고 `EventRelayFunctor` vtable 슬롯 1만 바꾼 시험용 DLL로 돌렸다. SkyrimDiag 헬퍼는 PR #458 시험판이다.
+
+- `trials.tsv`: 실행 1~3의 시행(실행마다 1회, 매번 게임 재시작).
+- `run1.plugin.log` ~ `run3.plugin.log`: 각 실행의 플러그인 로그(멈춘 뒤 강제 종료 전에 복사).
+- `analyzer.txt`: 각 덤프를 SkyrimDiag 분석기 CLI(PR #458 워크트리 `build-win/bin`)로 분석한 결과. 판정(`state_id`, `kind`), 버킷, 고리의 잠금·근거, 고리에 든 스레드와 구경꾼의 스택(모듈+RVA)이 들어 있다. 덤프 파일은 저장소에 넣지 않았다.
+
+## fixed-vtable/ — 수정 모드 회귀 (`EnableFix=true`, 같은 시험용 DLL, 01:32)
+
+- `trials-10.tsv`: 10회 시행. `plugin.log`: 그 실행의 플러그인 로그 전체.
+
 ## harness-iterations/ — 재현 장치를 다듬던 단계 (최종 결과에 넣지 않음)
 
 - `iteration1-papyrus-start-then-cast.tsv`: A를 Papyrus `Quest.Start`로, B를 `Spell.Cast`로 촉발했다. A가 붙잡혀 있는 동안 B가 출발하지 못했다(23:57).

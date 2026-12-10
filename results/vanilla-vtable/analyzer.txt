@@ -1,0 +1,35 @@
+# SkyrimDiag analyzer (Tullius_ctd_loger PR #458, build-win/bin, 352ea29 code) on the three vtable-harness hang dumps.
+# Command: SkyrimDiagDumpToolCli.exe <dump> --out-dir <dir> --lang ko --no-online-symbols
+# Frames are module+RVA. SkyrimSE.exe+0x18234a = ID 12720+0x6A, +0x16d67b = ID 12050+0x8B,
+# +0x1820ef = ID 12718+0xDF, +0x16d438 = ID 12046+0xE8, +0xcc9113/+0xcc919b = LockForRead/LockForWrite wait sites.
+# AliasLockDeadlockFix.dll+0x1dbf2 = RelayFunctorVisit after a later call of the held relay (not the first).
+
+######## run 1: SkyrimDiag_Hang_20261211_011515_112.dmp
+analyzer 0.2.83 build 9879459dde310bf5
+state_id=engine_lock_deadlock kind=confirmed_cycle bucket=HANG1-c401d8d73e55bcae
+cycle {"tid": 18036, "lock_address": "0x219da7a8188", "held_as": "write", "evidence": "lock_word", "owner_tid": 51800, "holder_frame": null}
+cycle {"tid": 51800, "lock_address": "0x218d132a6d8", "held_as": "read", "evidence": "read_scope", "owner_tid": 18036, "holder_frame": {"frame": "SkyrimSE.exe+0x18234a", "id": 12720, "id_offset": "0x6a"}}
+bystanders [{"lock_address": "0x219da7a8188", "tid": 54968, "wants": "read"}]
+thread 18036 frames: SkyrimSE.exe+0xcc9113 <- SkyrimSE.exe+0x17928d <- SkyrimSE.exe+0x16c91a <- SkyrimSE.exe+0x9a1dd5 <- SkyrimSE.exe+0x9d22e0 <- SkyrimSE.exe+0x9d6af7 <- SkyrimSE.exe+0x144821e <- SkyrimSE.exe+0x1447aa6 <- SkyrimSE.exe+0x9cb7d0 <- AliasLockDeadlockFix.dll+0x1dbf2 <- SkyrimSE.exe+0x18234a <- SkyrimSE.exe+0x16d67b <- SkyrimSE.exe+0x9cb9e8 <- SkyrimSE.exe+0x9c59f3
+thread 51800 frames: SkyrimSE.exe+0xcc919b <- SkyrimSE.exe+0x1820ef <- SkyrimSE.exe+0x16d438 <- AliasLockDeadlockFix.dll+0x1ded5 <- AliasLockDeadlockFix.dll+0x1b42b <- ucrtbase.dll+0x2cd30 <- kernel32.dll+0x2dda7 <- ntdll.dll+0xc9c5c
+thread 54968 frames: SkyrimSE.exe+0xcc9113 <- SkyrimSE.exe+0x17928d <- SkyrimSE.exe+0x16d6e9 <- SkyrimSE.exe+0x2e00eb <- SkyrimSE.exe+0x65f20a <- OSLAroused.dll+0x3831a <- OSLAroused.dll+0x560e7 <- OSLAroused.dll+0x3503f <- ucrtbase.dll+0x2cd30 <- kernel32.dll+0x2dda7 <- ntdll.dll+0xc9c5c
+
+######## run 2: SkyrimDiag_Hang_20261211_012209_357.dmp
+analyzer 0.2.83 build 9879459dde310bf5
+state_id=engine_lock_deadlock kind=confirmed_cycle bucket=HANG1-c401d8d73e55bcae
+cycle {"tid": 53084, "lock_address": "0x1c66c0c8188", "held_as": "write", "evidence": "lock_word", "owner_tid": 16800, "holder_frame": null}
+cycle {"tid": 16800, "lock_address": "0x1b8db823398", "held_as": "read", "evidence": "read_scope", "owner_tid": 53084, "holder_frame": {"frame": "SkyrimSE.exe+0x18234a", "id": 12720, "id_offset": "0x6a"}}
+bystanders [{"lock_address": "0x1c66c0c8188", "tid": 39088, "wants": "read"}]
+thread 53084 frames: SkyrimSE.exe+0xcc9113 <- SkyrimSE.exe+0x17928d <- SkyrimSE.exe+0x16c91a <- SkyrimSE.exe+0x9a1dd5 <- SkyrimSE.exe+0x9d22e0 <- SkyrimSE.exe+0x9d6af7 <- SkyrimSE.exe+0x144821e <- SkyrimSE.exe+0x1447aa6 <- SkyrimSE.exe+0x9cb7d0 <- AliasLockDeadlockFix.dll+0x1dbf2 <- SkyrimSE.exe+0x18234a <- SkyrimSE.exe+0x16d67b <- SkyrimSE.exe+0x9cb9e8 <- SkyrimSE.exe+0x9c59f3
+thread 16800 frames: SkyrimSE.exe+0xcc919b <- SkyrimSE.exe+0x1820ef <- SkyrimSE.exe+0x16d438 <- AliasLockDeadlockFix.dll+0x1ded5 <- AliasLockDeadlockFix.dll+0x1b42b <- ucrtbase.dll+0x2cd30 <- kernel32.dll+0x2dda7 <- ntdll.dll+0xc9c5c
+thread 39088 frames: SkyrimSE.exe+0xcc9113 <- SkyrimSE.exe+0x17928d <- SkyrimSE.exe+0x16d6e9 <- SkyrimSE.exe+0x2e00eb <- SkyrimSE.exe+0x65f20a <- OSLAroused.dll+0x3831a <- OSLAroused.dll+0x560e7 <- OSLAroused.dll+0x3503f <- ucrtbase.dll+0x2cd30 <- kernel32.dll+0x2dda7 <- ntdll.dll+0xc9c5c
+
+######## run 3: SkyrimDiag_Hang_20261211_012735_931.dmp
+analyzer 0.2.83 build 9879459dde310bf5
+state_id=engine_lock_deadlock kind=confirmed_cycle bucket=HANG1-c401d8d73e55bcae
+cycle {"tid": 44548, "lock_address": "0x203b0580188", "held_as": "write", "evidence": "lock_word", "owner_tid": 25736, "holder_frame": null}
+cycle {"tid": 25736, "lock_address": "0x1f95e2625e8", "held_as": "read", "evidence": "read_scope", "owner_tid": 44548, "holder_frame": {"frame": "SkyrimSE.exe+0x18234a", "id": 12720, "id_offset": "0x6a"}}
+bystanders [{"lock_address": "0x203b0580188", "tid": 36380, "wants": "read"}]
+thread 44548 frames: SkyrimSE.exe+0xcc9113 <- SkyrimSE.exe+0x17928d <- SkyrimSE.exe+0x16c91a <- SkyrimSE.exe+0x9a1dd5 <- SkyrimSE.exe+0x9d22e0 <- SkyrimSE.exe+0x9d6af7 <- SkyrimSE.exe+0x144821e <- SkyrimSE.exe+0x1447aa6 <- SkyrimSE.exe+0x9cb7d0 <- AliasLockDeadlockFix.dll+0x1dbf2 <- SkyrimSE.exe+0x18234a <- SkyrimSE.exe+0x16d67b <- SkyrimSE.exe+0x9cb9e8 <- SkyrimSE.exe+0x9c59f3
+thread 25736 frames: SkyrimSE.exe+0xcc919b <- SkyrimSE.exe+0x1820ef <- SkyrimSE.exe+0x16d438 <- AliasLockDeadlockFix.dll+0x1ded5 <- AliasLockDeadlockFix.dll+0x1b42b <- ucrtbase.dll+0x2cd30 <- kernel32.dll+0x2dda7 <- ntdll.dll+0xc9c5c
+thread 36380 frames: SkyrimSE.exe+0xcc9113 <- SkyrimSE.exe+0x17928d <- SkyrimSE.exe+0x16d6e9 <- SkyrimSE.exe+0x2e00eb <- SkyrimSE.exe+0x65f20a <- OSLAroused.dll+0x3831a <- OSLAroused.dll+0x560e7 <- OSLAroused.dll+0x3503f <- ucrtbase.dll+0x2cd30 <- kernel32.dll+0x2dda7 <- ntdll.dll+0xc9c5c
