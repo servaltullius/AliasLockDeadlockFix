@@ -210,7 +210,7 @@ namespace aldf::test::paths
             trialActive = false;
         }
 
-        void PollArm()
+        void PollArm(bool packageTrialEnabled)
         {
             for (;;) {
                 ::Sleep(50);
@@ -223,6 +223,10 @@ namespace aldf::test::paths
                     continue;
                 }
                 global->value = 0.0f;
+                if (value == static_cast<int>(Kind::package) && !packageTrialEnabled) {
+                    spdlog::warn("[test-path] arm {} ignored: the plugin's package search patch was skipped", value);
+                    continue;
+                }
                 if (trialActive.exchange(true)) {
                     spdlog::warn("[test-path] arm {} ignored: a trial is still running", value);
                     continue;
@@ -306,7 +310,7 @@ namespace aldf::test::paths
             settings.fillQuestLocalID, settings.plugin);
     }
 
-    void Install(bool fixEnabled, const Sites& sites)
+    void Install(bool fixEnabled, bool packagePatchEnabled, const Sites& sites)
     {
         const auto castVisit = REL::Relocation<std::uintptr_t>{ REL::ID{ 38846 } }.address();
         const auto dispelVisit = REL::Relocation<std::uintptr_t>{ REL::ID{ 38848 } }.address();
@@ -324,9 +328,10 @@ namespace aldf::test::paths
         castAliasSpells = reinterpret_cast<AliasSpells>(sites.castAliasSpells);
         dispelAliasSpells = reinterpret_cast<AliasSpells>(sites.dispelAliasSpells);
         packageSearch = reinterpret_cast<PackageSearch>(sites.packageSearch);
+        const bool packageTrialEnabled = !fixEnabled || packagePatchEnabled;
         try {
             std::thread{ Watchdog }.detach();
-            std::thread{ PollArm }.detach();
+            std::thread{ PollArm, packageTrialEnabled }.detach();
         } catch (const std::system_error& error) {
             spdlog::error("[test-path] cannot start the watchdog or the arm poll: {}; the path reproduction stays off", error.what());
             return;
@@ -341,6 +346,9 @@ namespace aldf::test::paths
         }
         spdlog::info("[test-path] path reproduction installed ({} mode): visitor vtables (ID 207685/207687) slot 1 wrapped{}",
             fixEnabled ? "fixed" : "vanilla", fixEnabled ? "" : ", ID 12721+0x3B LockForRead call wrapped");
+        if (!packageTrialEnabled) {
+            spdlog::warn("[test-path] package trial disabled: the plugin's package search patch was skipped");
+        }
     }
 
     void OnDataLoaded()
@@ -363,7 +371,12 @@ namespace aldf::test::paths
         _lock(lock)
     {
         _lock.LockForRead();
-        HoldOnB(Kind::package, "the plugin's package search with the alias array read lock");
+        try {
+            HoldOnB(Kind::package, "the plugin's package search with the alias array read lock");
+        } catch (...) {
+            _lock.UnlockForRead();
+            throw;
+        }
     }
 
     PackageReadGuard::~PackageReadGuard()

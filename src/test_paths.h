@@ -34,10 +34,10 @@ namespace aldf::test::paths
 
     void LoadSettings(const std::filesystem::path& iniPath);
 
-    // fixEnabled: the plugin's replacements are installed, and its package search uses PackageReadGuard. Otherwise
-    // the call at ID 12721+0x3B is replaced (needs vanillaTrampolineBytes). In both modes slot 1 of the two alias spell
-    // visitor vtables is wrapped. Throws before the first engine write when a site does not match.
-    void Install(bool fixEnabled, const Sites& sites);
+    // In fixed mode the package trial needs packagePatchEnabled and uses PackageReadGuard. Vanilla mode replaces
+    // the call at ID 12721+0x3B (needs vanillaTrampolineBytes). Both modes wrap slot 1 of the two alias spell visitor
+    // vtables. If a hook site does not match, logs a warning and returns without installing the hooks.
+    void Install(bool fixEnabled, bool packagePatchEnabled, const Sites& sites);
 
     void OnDataLoaded();
 

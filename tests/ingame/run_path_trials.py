@@ -119,21 +119,26 @@ def main():
     with open(a.out, 'a', encoding='utf-8') as f:
         if f.tell() == 0:
             f.write('\t'.join(cols) + '\n')
+
+        def record_trial(row):
+            rows.append(row)
+            f.write('\t'.join(str(row.get(c)) for c in cols) + '\n')
+            f.flush()
+            print(json.dumps(row, ensure_ascii=False), flush=True)
+
         n = 0
         for _ in range(a.rounds):
             for kind in kinds:
                 n += 1
                 if kind == 'dispel' and not a.expect_hang and has_effect(b, ids) is False:
                     print('ability missing before a dispel trial; casting it first through a cast trial', flush=True)
-                    n_cast = trial(b, ids, 'cast', n, False, a.log)
-                    rows.append(n_cast)
-                    f.write('\t'.join(str(n_cast.get(c)) for c in cols) + '\n')
+                    cast_row = trial(b, ids, 'cast', n, False, a.log)
+                    record_trial(cast_row)
+                    if cast_row['hung']:
+                        break
                     n += 1
                 r = trial(b, ids, kind, n, a.expect_hang, a.log)
-                rows.append(r)
-                f.write('\t'.join(str(r.get(c)) for c in cols) + '\n')
-                f.flush()
-                print(json.dumps(r, ensure_ascii=False), flush=True)
+                record_trial(r)
                 if r['hung']:
                     break
                 time.sleep(a.pause)

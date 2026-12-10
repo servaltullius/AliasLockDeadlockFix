@@ -296,7 +296,8 @@ namespace
     }
 
 #ifdef ALDF_TEST_HOOKS
-    void InstallTestHooks(bool enabled, const std::optional<std::filesystem::path>& iniPath, std::uintptr_t iterator)
+    void InstallTestHooks(bool enabled, bool packagePatchEnabled, const std::optional<std::filesystem::path>& iniPath,
+        std::uintptr_t iterator)
     {
         if (iniPath) {
             aldf::test::LoadSettings(*iniPath);
@@ -312,14 +313,15 @@ namespace
                                         REL::Relocation<std::uintptr_t>{ relayVisitID }.address(),
                                         REL::Relocation<std::uintptr_t>{ addAliasID }.address(),
                                         REL::Relocation<std::uintptr_t>{ removeAliasID }.address() });
-        aldf::test::paths::Install(enabled, { REL::Relocation<std::uintptr_t>{ REL::ID{ 207685 } }.address(),
-                                              REL::Relocation<std::uintptr_t>{ REL::ID{ 207687 } }.address(),
-                                              REL::Relocation<std::uintptr_t>{ REL::ID{ 38753 } }.address(),
-                                              REL::Relocation<std::uintptr_t>{ REL::ID{ 38754 } }.address(),
-                                              REL::Relocation<std::uintptr_t>{ REL::ID{ 12057 } }.address(),
-                                              REL::Relocation<std::uintptr_t>{ originalPackageSearchID, 0x3B }.address(),
-                                              REL::Relocation<std::uintptr_t>{ addAliasID }.address(),
-                                              REL::Relocation<std::uintptr_t>{ removeAliasID }.address() });
+        aldf::test::paths::Install(enabled, packagePatchEnabled,
+            { REL::Relocation<std::uintptr_t>{ REL::ID{ 207685 } }.address(),
+                REL::Relocation<std::uintptr_t>{ REL::ID{ 207687 } }.address(),
+                REL::Relocation<std::uintptr_t>{ REL::ID{ 38753 } }.address(),
+                REL::Relocation<std::uintptr_t>{ REL::ID{ 38754 } }.address(),
+                REL::Relocation<std::uintptr_t>{ REL::ID{ 12057 } }.address(),
+                REL::Relocation<std::uintptr_t>{ originalPackageSearchID, 0x3B }.address(),
+                REL::Relocation<std::uintptr_t>{ addAliasID }.address(),
+                REL::Relocation<std::uintptr_t>{ removeAliasID }.address() });
     }
 #endif
 
@@ -332,7 +334,7 @@ namespace
         if (!enabled) {
             if (relayAddress) {
                 SKSE::AllocTrampoline(aldf::test::paths::vanillaTrampolineBytes);
-                InstallTestHooks(false, iniPath, iterator.address());
+                InstallTestHooks(false, false, iniPath, iterator.address());
             }
             return;
         }
@@ -371,7 +373,7 @@ namespace
         }
 #ifdef ALDF_TEST_HOOKS
         if (relayAddress) {
-            InstallTestHooks(true, iniPath, iterator.address());
+            InstallTestHooks(true, packageAddress != 0, iniPath, iterator.address());
         }
 #endif
 
@@ -392,7 +394,7 @@ namespace
                 }
             }
             if (packageAddress) {
-                spdlog::info("Patched ID 12057+0x23 for alias package checks without the lock.");
+                spdlog::info("Patched {} for alias package checks without the lock.", packageSite.name);
             }
         } catch (...) {
         }
