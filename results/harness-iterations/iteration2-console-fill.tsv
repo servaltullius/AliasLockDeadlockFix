@@ -1,0 +1,4 @@
+trial	t0	armed	cast_status	start_status	met	b_returned	a_returned	deadlock_logged	count_before	count_after	event_delivered	ms_to_event	fill_running	main_thread_ok	hung	ok
+1	23:59:06	1.0	504	200	False	True	False	False	1.0	2.0	True	10131	True	True	False	False
+1	00:06:36	1.0	504	200	False	True	False	False	0.0	1.0	True	15360	True	True	False	False
+1	00:07:00	1.0	504	200	False	False	True	False	1.0	None	False	None	None	False	True	False

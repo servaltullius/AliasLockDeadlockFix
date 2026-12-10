@@ -1,0 +1,70 @@
+{
+  "version": 6,
+  "cmakeMinimumRequired": {
+    "major": 3,
+    "minor": 28,
+    "patch": 0
+  },
+  "configurePresets": [
+    {
+      "name": "vs2022-base",
+      "hidden": true,
+      "generator": "Ninja",
+      "environment": {
+        "VCPKG_VISUAL_STUDIO_PATH": "C:/Program Files/Microsoft Visual Studio/2022/Community",
+        "VCPKG_PLATFORM_TOOLSET": "v143",
+        "VCPKG_PLATFORM_TOOLSET_VERSION": "$penv{VCToolsVersion}"
+      },
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release"
+      }
+    },
+    {
+      "name": "vs2022-release",
+      "inherits": "vs2022-base",
+      "binaryDir": "$env{ALDF_BUILD_ROOT}/build/release-msvc-$env{VCToolsVersion}",
+      "cacheVariables": {
+        "ALDF_BUILD_ROOT": "$env{ALDF_BUILD_ROOT}",
+        "CMAKE_TOOLCHAIN_FILE": "$env{VCPKG_ROOT}/scripts/buildsystems/vcpkg.cmake",
+        "VCPKG_INSTALLED_DIR": "$env{ALDF_BUILD_ROOT}/vcpkg_installed/msvc-$env{VCToolsVersion}",
+        "VCPKG_OVERLAY_TRIPLETS": "${sourceDir}/cmake/triplets",
+        "VCPKG_TARGET_TRIPLET": "x64-windows-static-md"
+      }
+    },
+    {
+      "name": "vs2022-unit",
+      "inherits": "vs2022-base",
+      "binaryDir": "$env{ALDF_BUILD_ROOT}/build/unit-msvc-$env{VCToolsVersion}",
+      "cacheVariables": {
+        "ALDF_UNIT_ONLY": "ON"
+      }
+    },
+    {
+      "name": "vs2022-test",
+      "inherits": "vs2022-base",
+      "binaryDir": "$env{ALDF_BUILD_ROOT}/build/test-msvc-$env{VCToolsVersion}",
+      "cacheVariables": {
+        "ALDF_BUILD_ROOT": "$env{ALDF_BUILD_ROOT}",
+        "CMAKE_TOOLCHAIN_FILE": "$env{VCPKG_ROOT}/scripts/buildsystems/vcpkg.cmake",
+        "VCPKG_INSTALLED_DIR": "$env{ALDF_BUILD_ROOT}/vcpkg_installed/msvc-$env{VCToolsVersion}",
+        "VCPKG_OVERLAY_TRIPLETS": "${sourceDir}/cmake/triplets",
+        "VCPKG_TARGET_TRIPLET": "x64-windows-static-md",
+        "ALDF_TEST_HOOKS": "ON"
+      }
+    }
+  ],
+  "buildPresets": [
+    {
+      "name": "vs2022-release",
+      "configurePreset": "vs2022-release"
+    },
+    {
+      "name": "vs2022-unit",
+      "configurePreset": "vs2022-unit"
+    },
+    {
+      "name": "vs2022-test",
+      "configurePreset": "vs2022-test"
+    }
+  ]
+}

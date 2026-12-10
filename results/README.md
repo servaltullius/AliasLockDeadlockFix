@@ -1,0 +1,34 @@
+# 게임 안 시험 원자료 (2026-12-10~11)
+
+요약과 해석은 [../docs/test-results.md](../docs/test-results.md)에 있다. 여기에는 그 근거가 된 원자료만 둔다. 시각은 시험 PC의 현지 시각이다.
+
+## fixed/ — 수정 모드 (`EnableFix=true`, 시험용 DLL)
+
+- `trial-warmup.tsv`: 최종 실행기로 처음 돌린 1회(00:13:30).
+- `trials-20.tsv`: 이어서 돌린 20회(00:13:39~00:14:23). `tests/ingame/run_trials.py --trials 20`의 출력이다.
+- `plugin.log`: 이 21회가 끝난 직후 복사한 플러그인 로그 전체. 시행마다 `B holds …`, `A enters ID 12046 (B is holding)`, `B resumes … (A entered)`, `A fill returned after N ms`, `A removed …`, `B relay returned … (callbacks=N)`가 있다.
+
+열의 뜻(`run_trials.py`):
+
+| 열 | 뜻 |
+|---|---|
+| `met` | 로그에서 A가 B의 보유 중에 들어갔고 B가 A 진입 뒤에 진행했음 |
+| `b_returned`, `a_returned`, `a_removed` | B의 중계, A의 12046 호출, A의 12047 제거가 끝났음 |
+| `deadlock_logged` | 감시 스레드가 `DEADLOCK suspected`를 남겼음 |
+| `count_before`, `count_after`, `event_delivered` | `ALDF_EventCount` 전역 변수, 시행 뒤 정확히 1 늘었는지 |
+| `main_thread_ok`, `hung` | devbench 메인 스레드 도구가 응답했는지 |
+| `ok` | 수정 모드: 멈추지 않았고, 만났고, 모두 반환했고, 이벤트가 1건 전달됨. 바닐라 모드: 만났고 멈춤 |
+
+## vanilla/ — 바닐라 모드 (`EnableFix=false`, 시험용 DLL)
+
+- `trials.tsv`: 실행 1~4의 시행(실행마다 1회, 매번 게임 재시작).
+- `run1.plugin.log` ~ `run4.plugin.log`: 각 실행의 플러그인 로그(멈춘 뒤 강제 종료 전에 복사).
+- `dumps.txt`: 각 실행의 SkyrimDiag Hang 덤프에서 뽑은 잠금 대기와 스택. 잠금 워드는 `{writerThread u32, lock u32}`이고, 리틀엔디언 8바이트로 적혀 있다(예: `24d6000001000080` = writer 0xD624 = 54820, lock 0x80000001). 실행 4는 SkyrimDiag PR #458 헬퍼로 찍어 별칭 배열 잠금 워드도 들어 있다(`[0000000001000000]` = writer 0, 읽기 1). 덤프 파일은 크기 때문에 저장소에 넣지 않았다. 원본은 MO2 `overwrite\SKSE\Plugins\Tullius Ctd Logs\`에 있다.
+
+## harness-iterations/ — 재현 장치를 다듬던 단계 (최종 결과에 넣지 않음)
+
+- `iteration1-papyrus-start-then-cast.tsv`: A를 Papyrus `Quest.Start`로, B를 `Spell.Cast`로 촉발했다. A가 붙잡혀 있는 동안 B가 출발하지 못했다(23:57).
+- `iteration2-console-fill.tsv`: A를 콘솔 `startquest`로 촉발했다. 시전을 먼저 하면 B가 붙잡혀 콘솔 명령이 실행되지 못했고(23:59, 00:06), 채우기를 먼저 하면 A가 붙잡혀 B가 출발하지 못했다(00:07). 00:07 행의 `hung=True`는 15초 붙잡음 중에 잰 값이고 교착이 아니다. 23:59 행이 시험 효과 필터를 넣기 전의 실행이다.
+- `iteration1-2-plugin.log`: 23:53~00:00 실행의 플러그인 로그(`[test]` 줄만). 00:03~00:09 실행의 로그는 다음 실행에 덮여 남아 있지 않다.
+
+이 단계의 결론이 design.md 5절의 "A를 퀘스트 시작으로 촉발하지 않은 이유"다.

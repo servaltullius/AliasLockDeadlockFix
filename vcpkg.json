@@ -1,0 +1,6 @@
+{
+  "name": "alias-lock-deadlock-fix",
+  "dependencies": [
+    "commonlibsse-ng"
+  ]
+}

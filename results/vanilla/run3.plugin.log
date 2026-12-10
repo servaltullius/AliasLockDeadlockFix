@@ -1,0 +1,11 @@
+[2026-12-11 00:24:17.089] [info] [t48940] Runtime 1.6.1170.0
+[2026-12-11 00:24:17.089] [info] [t48940] [General] EnableFix=false
+[2026-12-11 00:24:17.090] [info] [t48940] [test] TEST BUILD. ArmPlugin=AliasLockDeadlockFixTest.esp ArmLocalFormID=0x800 EffectLocalFormID=0x802 FillQuestLocalFormID=0x804 RendezvousTimeoutMs=15000 AfterEnterHoldMs=300 WatchdogMs=5000
+[2026-12-11 00:24:17.090] [info] [t48940] [test] vanilla mode: ID 12050+0x86 passes through to the unchanged ID 12720, whose LockForRead call at +0x30 is wrapped
+[2026-12-11 00:24:17.090] [info] [t48940] [test] reproduction hooks installed (thread A calls ID 12046/12047, watchdog 5000 ms)
+[2026-12-11 00:25:22.548] [info] [t44520] [test] arm global FEFE2800, test effect FEFE2802, fill quest FEFE2804 from AliasLockDeadlockFixTest.esp
+[2026-12-11 00:27:23.258] [info] [t55568] [test] B holds the player's alias array read lock (array 0x1ed74012920), starting A
+[2026-12-11 00:27:23.260] [info] [t47504] [test] A enters ID 12046 (B is holding): list write lock, then alias array write lock
+[2026-12-11 00:27:23.561] [info] [t55568] [test] B resumes after 302 ms (A entered); calling the alias callbacks next
+[2026-12-11 00:27:28.581] [error] [t49628] [test] DEADLOCK suspected: B (thread 55568) has not returned from the alias relay 5019 ms after its hold ended
+[2026-12-11 00:27:28.581] [error] [t49628] [test] DEADLOCK suspected: A (thread 47504) has been inside ID 12046 for 5320 ms

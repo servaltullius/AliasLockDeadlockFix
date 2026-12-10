@@ -1,0 +1,127 @@
+[
+  {
+    "record_type": "GlobalFloat",
+    "editorid": "ALDF_TestArm",
+    "ops": [{ "field_path": "Data", "value": "0" }]
+  },
+  {
+    "record_type": "GlobalFloat",
+    "editorid": "ALDF_EventCount",
+    "ops": [{ "field_path": "Data", "value": "0" }]
+  },
+  {
+    "record_type": "MagicEffect",
+    "editorid": "ALDF_TestEffect",
+    "ops": [
+      { "field_path": "Name", "value": "ALDF Test Effect" },
+      { "field_path": "Archetype", "compose": { "type": "MagicEffectArchetype", "fields": { "Type": "Script", "ActorValue": "None" } } },
+      { "field_path": "CastType", "value": "FireAndForget" },
+      { "field_path": "TargetType", "value": "Self" },
+      { "field_path": "MagicSkill", "value": "None" },
+      { "field_path": "ResistValue", "value": "None" },
+      { "field_path": "SecondActorValue", "value": "None" },
+      { "field_path": "BaseCost", "value": "0" },
+      { "field_path": "Flags", "op": "Add", "value": "HideInUI" },
+      { "field_path": "Flags", "op": "Add", "value": "NoMagnitude" },
+      { "field_path": "Flags", "op": "Add", "value": "NoArea" },
+      { "field_path": "Flags", "op": "Add", "value": "Painless" },
+      { "field_path": "Flags", "op": "Add", "value": "NoHitEffect" }
+    ]
+  },
+  {
+    "record_type": "Spell",
+    "editorid": "ALDF_TestSpell",
+    "ops": [
+      { "field_path": "Name", "value": "ALDF Test Spell" },
+      { "field_path": "Type", "value": "Spell" },
+      { "field_path": "CastType", "value": "FireAndForget" },
+      { "field_path": "TargetType", "value": "Self" },
+      { "field_path": "BaseCost", "value": "0" },
+      { "field_path": "Flags", "op": "Add", "value": "ManualCostCalc" },
+      { "field_path": "Flags", "op": "Add", "value": "NoAbsorbOrReflect" },
+      { "field_path": "EquipmentType", "value": "013F44:Skyrim.esm" },
+      {
+        "field_path": "Effects",
+        "op": "Add",
+        "compose": {
+          "type": "Effect",
+          "sets": [
+            { "path": "BaseEffect", "value": "@ALDF_TestEffect" },
+            { "path": "Data", "compose": { "type": "EffectData", "fields": { "Magnitude": "0", "Area": "0", "Duration": "1" } } }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "record_type": "Quest",
+    "editorid": "ALDF_FillQuest",
+    "ops": [
+      { "field_path": "Priority", "value": "0" },
+      {
+        "field_path": "Aliases",
+        "op": "Add",
+        "compose": {
+          "type": "QuestAlias",
+          "fields": { "ID": "0", "Name": "Target", "Type": "Reference" },
+          "sets": [
+            { "path": "ForcedReference", "value": "000014:Skyrim.esm" },
+            { "path": "Flags", "verb": "Set", "value": "AllowReserved" }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "record_type": "Quest",
+    "editorid": "ALDF_ProbeQuest",
+    "ops": [
+      { "field_path": "Flags", "op": "Add", "value": "StartGameEnabled" },
+      { "field_path": "Priority", "value": "0" },
+      {
+        "field_path": "Aliases",
+        "op": "Add",
+        "compose": {
+          "type": "QuestAlias",
+          "fields": { "ID": "0", "Name": "Player", "Type": "Reference" },
+          "sets": [
+            { "path": "ForcedReference", "value": "000014:Skyrim.esm" },
+            { "path": "Flags", "verb": "Set", "value": "AllowReserved" }
+          ]
+        }
+      },
+      {
+        "field_path": "VirtualMachineAdapter",
+        "compose": {
+          "type": "QuestAdapter",
+          "fields": { "Version": "5", "ObjectFormat": "2" },
+          "sets": [
+            {
+              "path": "Aliases",
+              "verb": "Add",
+              "compose": {
+                "type": "QuestFragmentAlias",
+                "fields": { "Version": "5", "ObjectFormat": "2" },
+                "sets": [
+                  { "path": "Property", "compose": { "type": "ScriptObjectProperty", "fields": { "Name": "", "Alias": "0" }, "sets": [{ "path": "Object", "value": "@ALDF_ProbeQuest" }] } },
+                  {
+                    "path": "Scripts",
+                    "verb": "Add",
+                    "compose": {
+                      "type": "ScriptEntry",
+                      "fields": { "Name": "ALDF_ProbeAliasScript", "Flags": "Local" },
+                      "sets": [
+                        { "path": "Properties", "verb": "Add", "compose": { "type": "ScriptObjectProperty", "fields": { "Name": "TestEffect", "Flags": "Edited", "Alias": "-1" }, "sets": [{ "path": "Object", "value": "@ALDF_TestEffect" }] } },
+                        { "path": "Properties", "verb": "Add", "compose": { "type": "ScriptObjectProperty", "fields": { "Name": "EventCount", "Flags": "Edited", "Alias": "-1" }, "sets": [{ "path": "Object", "value": "@ALDF_EventCount" }] } }
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    ]
+  }
+]

@@ -1,0 +1,2 @@
+trial	t0	armed	start_status	cast_status	cast_ms	count_before	count_after	event_delivered	fill_running	main_thread_ok	hung	ok
+1	23:57:52	1.0	504	200	20084	0.0	1.0	True	True	True	False	True

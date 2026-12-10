@@ -1,0 +1,18 @@
+[2026-12-10 23:53:57.985] [info] [t51588] Runtime 1.6.1170.0
+[2026-12-10 23:53:57.985] [info] [t51588] [General] EnableFix=true
+[2026-12-10 23:53:57.986] [info] [t51588] [test] TEST BUILD. ArmPlugin=AliasLockDeadlockFixTest.esp ArmLocalFormID=0x800 RendezvousTimeoutMs=10000 AfterEnterHoldMs=300 WatchdogMs=5000
+[2026-12-10 23:53:57.986] [info] [t51588] Patched ID 12050+0x86 for alias iteration without the lock during callbacks.
+[2026-12-10 23:53:57.986] [info] [t51588] [test] reproduction hooks installed (ID 19652+0x3D gate, watchdog 5000 ms)
+[2026-12-10 23:55:06.643] [info] [t19356] [test] arm global FEFE2800 from AliasLockDeadlockFixTest.esp
+[2026-12-10 23:57:52.808] [info] [t9560] [test] A (alias add on the player) waits for B to hold the alias array
+[2026-12-10 23:58:02.810] [info] [t9560] [test] A enters ID 12046 (B never came, rendezvous timed out): list write lock, then alias array write lock
+[2026-12-10 23:58:02.810] [info] [t9560] [test] A fill returned after 0 ms
+[2026-12-10 23:58:02.828] [info] [t57184] [test] B holds the player's alias array read lock (array 0x24844b2ab60), waiting for A
+[2026-12-10 23:58:12.830] [info] [t57184] [test] B resumes after 10002 ms (A never came, rendezvous timed out); calling the alias callbacks next
+[2026-12-10 23:58:12.831] [info] [t57184] [test] B relay returned after 10003 ms (callbacks=544)
+[2026-12-10 23:59:06.160] [info] [t49456] [test] B holds the player's alias array read lock (array 0x24844b2ab60), waiting for A
+[2026-12-10 23:59:16.162] [info] [t49456] [test] B resumes after 10001 ms (A never came, rendezvous timed out); calling the alias callbacks next
+[2026-12-10 23:59:16.162] [info] [t49456] [test] B relay returned after 10002 ms (callbacks=543)
+[2026-12-11 00:00:09.749] [info] [t39076] [test] B holds the player's alias array read lock (array 0x24844b2ab60), waiting for A
+[2026-12-11 00:00:19.749] [info] [t39076] [test] B resumes after 10000 ms (A never came, rendezvous timed out); calling the alias callbacks next
+[2026-12-11 00:00:19.750] [info] [t39076] [test] B relay returned after 10001 ms (callbacks=543)

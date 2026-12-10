@@ -1,0 +1,176 @@
+######## run 1: SkyrimDiag_Hang_20261211_001830_772.dmp  (B = tid 47704, A = tid 54820)
+## lock owners (lockowners.py): rdi = the lock being waited on; [bytes] = lock word {writerThread u32, lock u32}
+=== tid 47704 ===
+  frame 3: BSReadWriteLock::LockForRead+53 (ID 68233)
+    rdi=0x1F1C5EC8188  [24d6000001000080]  <-- writerThread=54820 (thread in dump) lock=0x80000001
+    r12=0x0  (not in dump)
+=== tid 54820 ===
+  frame 3: BSReadWriteLock::LockForWrite+5B (ID 68234)
+    rdi=0x1E76DB43AE8  (not in dump)
+    r12=0x1E76DB43AC0  (not in dump)
+## stacks (perf-probe dumpstack.py, Address Library 1.6.1170)
+=== tid 47704 ===
+  [ 0] ntdll.dll+166A64
+  [ 1] ntdll.dll+D3194
+  [ 2] KERNELBASE.dll+8CCA1
+  [ 3] SkyrimSE  BSReadWriteLock::LockForRead+53 (ID 68233)
+  [ 4] SkyrimSE  ExtraDataList::GetExtraData+3D (ID 12329)
+  [ 5] SkyrimSE  ExtraDataList::GetUniqueIDs+1A (ID 12030)
+  [ 6] SkyrimSE  SkyrimScript::HandlePolicy::Func4+95 (ID 53508)
+  [ 7] SkyrimSE  ID 54087+100
+  [ 8] SkyrimSE  MagicEffectApplyArguments::Func1+87 (ID 54243)
+  [ 9] SkyrimSE  BSScript::Internal::VirtualMachine::Func39+14E (ID 104804)
+  [10] SkyrimSE  BSScript::Internal::VirtualMachine::Func36+2B6 (ID 104800)
+  [11] SkyrimSE  SkyrimVM::EventRelayFunctor::Func1+60 (ID 54030)
+  [12] SkyrimSE  ExtraAliasInstanceArray::sub+6A (ID 12720)
+  [13] AliasLockDeadlockFix.dll+1D4D1
+  [14] SkyrimSE  BSReadWriteLock::LockForRead+F (ID 68233)
+  [15] SkyrimSE  ExtraDataList::GetExtraData+14F (ID 12329)
+  [16] 0x7EE41FF1B0
+  [17] 0x1F1C5EC8100
+  [18] 0x1F1C5EC8170
+  [19] 0xFFFFFFFFFFFFFFFE
+  [20] 0xFFFF00000014
+  [21] 0x1E7B5618100
+=== tid 54820 ===
+  [ 0] ntdll.dll+166A64
+  [ 1] ntdll.dll+D3194
+  [ 2] KERNELBASE.dll+8CCA1
+  [ 3] SkyrimSE  BSReadWriteLock::LockForWrite+5B (ID 68234)
+  [ 4] SkyrimSE  ExtraAliasInstanceArray::sub+DF (ID 12718)
+  [ 5] SkyrimSE  ID 12046+E8
+  [ 6] AliasLockDeadlockFix.dll+1D125
+  [ 7] 0x14
+
+######## run 2: SkyrimDiag_Hang_20261211_002302_161.dmp  (B = tid 50688, A = tid 55728)
+## lock owners (lockowners.py): rdi = the lock being waited on; [bytes] = lock word {writerThread u32, lock u32}
+=== tid 50688 ===
+  frame 3: BSReadWriteLock::LockForRead+53 (ID 68233)
+    rdi=0x17A248C8188  [b0d9000001000080]  <-- writerThread=55728 (thread in dump) lock=0x80000001
+    r12=0x0  (not in dump)
+=== tid 55728 ===
+  frame 3: BSReadWriteLock::LockForWrite+5B (ID 68234)
+    rdi=0x17564EEEEE8  (not in dump)
+    r12=0x17564EEEEC0  (not in dump)
+## stacks (perf-probe dumpstack.py, Address Library 1.6.1170)
+=== tid 50688 ===
+  [ 0] ntdll.dll+166A64
+  [ 1] ntdll.dll+D3194
+  [ 2] KERNELBASE.dll+8CCA1
+  [ 3] SkyrimSE  BSReadWriteLock::LockForRead+53 (ID 68233)
+  [ 4] SkyrimSE  ExtraDataList::GetExtraData+3D (ID 12329)
+  [ 5] SkyrimSE  ExtraDataList::GetUniqueIDs+1A (ID 12030)
+  [ 6] SkyrimSE  SkyrimScript::HandlePolicy::Func4+95 (ID 53508)
+  [ 7] SkyrimSE  ID 54087+100
+  [ 8] SkyrimSE  MagicEffectApplyArguments::Func1+87 (ID 54243)
+  [ 9] SkyrimSE  BSScript::Internal::VirtualMachine::Func39+14E (ID 104804)
+  [10] SkyrimSE  BSScript::Internal::VirtualMachine::Func36+2B6 (ID 104800)
+  [11] SkyrimSE  SkyrimVM::EventRelayFunctor::Func1+60 (ID 54030)
+  [12] SkyrimSE  ExtraAliasInstanceArray::sub+6A (ID 12720)
+  [13] AliasLockDeadlockFix.dll+1D4D1
+  [14] SkyrimSE  BSReadWriteLock::LockForRead+F (ID 68233)
+  [15] SkyrimSE  ExtraDataList::GetExtraData+14F (ID 12329)
+  [16] 0x6BECCFEE60
+  [17] 0x17A248C8100
+  [18] 0x17A248C8170
+  [19] 0xFFFFFFFFFFFFFFFE
+  [20] 0xFFFF00000014
+  [21] 0x1771D144100
+=== tid 55728 ===
+  [ 0] ntdll.dll+166A64
+  [ 1] ntdll.dll+D3194
+  [ 2] KERNELBASE.dll+8CCA1
+  [ 3] SkyrimSE  BSReadWriteLock::LockForWrite+5B (ID 68234)
+  [ 4] SkyrimSE  ExtraAliasInstanceArray::sub+DF (ID 12718)
+  [ 5] SkyrimSE  ID 12046+E8
+  [ 6] AliasLockDeadlockFix.dll+1D125
+  [ 7] 0x14
+
+######## run 3: SkyrimDiag_Hang_20261211_002734_797.dmp  (B = tid 55568, A = tid 47504)
+## lock owners (lockowners.py): rdi = the lock being waited on; [bytes] = lock word {writerThread u32, lock u32}
+=== tid 55568 ===
+  frame 3: BSReadWriteLock::LockForRead+53 (ID 68233)
+    rdi=0x1F49C668188  [90b9000001000080]  <-- writerThread=47504 (thread in dump) lock=0x80000001
+    r12=0x0  (not in dump)
+=== tid 47504 ===
+  frame 3: BSReadWriteLock::LockForWrite+5B (ID 68234)
+    rdi=0x1ED74012948  (not in dump)
+    r12=0x1ED74012920  (not in dump)
+## stacks (perf-probe dumpstack.py, Address Library 1.6.1170)
+=== tid 55568 ===
+  [ 0] ntdll.dll+166A64
+  [ 1] ntdll.dll+D3194
+  [ 2] KERNELBASE.dll+8CCA1
+  [ 3] SkyrimSE  BSReadWriteLock::LockForRead+53 (ID 68233)
+  [ 4] SkyrimSE  ExtraDataList::GetExtraData+3D (ID 12329)
+  [ 5] SkyrimSE  ExtraDataList::GetUniqueIDs+1A (ID 12030)
+  [ 6] SkyrimSE  SkyrimScript::HandlePolicy::Func4+95 (ID 53508)
+  [ 7] SkyrimSE  ID 54087+100
+  [ 8] SkyrimSE  MagicEffectApplyArguments::Func1+87 (ID 54243)
+  [ 9] SkyrimSE  BSScript::Internal::VirtualMachine::Func39+14E (ID 104804)
+  [10] SkyrimSE  BSScript::Internal::VirtualMachine::Func36+2B6 (ID 104800)
+  [11] SkyrimSE  SkyrimVM::EventRelayFunctor::Func1+60 (ID 54030)
+  [12] SkyrimSE  ExtraAliasInstanceArray::sub+6A (ID 12720)
+  [13] AliasLockDeadlockFix.dll+1D4D1
+  [14] SkyrimSE  BSReadWriteLock::LockForRead+F (ID 68233)
+  [15] SkyrimSE  ExtraDataList::GetExtraData+14F (ID 12329)
+  [16] 0x866B6FF030
+  [17] 0x1F49C668100
+  [18] 0x1F49C668170
+  [19] 0xFFFFFFFFFFFFFFFE
+  [20] 0xFFFF00000014
+  [21] 0x1F0BA5E0100
+=== tid 47504 ===
+  [ 0] ntdll.dll+166A64
+  [ 1] ntdll.dll+D3194
+  [ 2] KERNELBASE.dll+8CCA1
+  [ 3] SkyrimSE  BSReadWriteLock::LockForWrite+5B (ID 68234)
+  [ 4] SkyrimSE  ExtraAliasInstanceArray::sub+DF (ID 12718)
+  [ 5] SkyrimSE  ID 12046+E8
+  [ 6] AliasLockDeadlockFix.dll+1D125
+  [ 7] 0x14
+
+######## run 4: SkyrimDiag_Hang_20261211_003431_861.dmp  (B = tid 38148, A = tid 33876)
+## lock owners (lockowners.py): rdi = the lock being waited on; [bytes] = lock word {writerThread u32, lock u32}
+=== tid 38148 ===
+  frame 3: BSReadWriteLock::LockForRead+53 (ID 68233)
+    rdi=0x2CA9B3E0188  [5484000001000080]  <-- writerThread=33876 (thread in dump) lock=0x80000001
+    r12=0x0  (not in dump)
+=== tid 33876 ===
+  frame 3: BSReadWriteLock::LockForWrite+5B (ID 68234)
+    rdi=0x2C37681ADF8  [0000000001000000]  (writer 0, lock=0x00000001)
+    r12=0x2C37681ADD0  [50120287f67f0000]
+## stacks (perf-probe dumpstack.py, Address Library 1.6.1170)
+=== tid 38148 ===
+  [ 0] ntdll.dll+166A64
+  [ 1] ntdll.dll+D3194
+  [ 2] KERNELBASE.dll+8CCA1
+  [ 3] SkyrimSE  BSReadWriteLock::LockForRead+53 (ID 68233)
+  [ 4] SkyrimSE  ExtraDataList::GetExtraData+3D (ID 12329)
+  [ 5] SkyrimSE  ExtraDataList::GetUniqueIDs+1A (ID 12030)
+  [ 6] SkyrimSE  SkyrimScript::HandlePolicy::Func4+95 (ID 53508)
+  [ 7] SkyrimSE  ID 54087+100
+  [ 8] SkyrimSE  MagicEffectApplyArguments::Func1+87 (ID 54243)
+  [ 9] SkyrimSE  BSScript::Internal::VirtualMachine::Func39+14E (ID 104804)
+  [10] SkyrimSE  BSScript::Internal::VirtualMachine::Func36+2B6 (ID 104800)
+  [11] SkyrimSE  SkyrimVM::EventRelayFunctor::Func1+60 (ID 54030)
+  [12] SkyrimSE  ExtraAliasInstanceArray::sub+6A (ID 12720)
+  [13] AliasLockDeadlockFix.dll+1D4D1
+  [14] SkyrimSE  BSReadWriteLock::LockForRead+F (ID 68233)
+  [15] SkyrimSE  ExtraDataList::GetExtraData+14F (ID 12329)
+  [16] 0xDA66DFF0A0
+  [17] 0x2CA9B3E0100
+  [18] 0x2CA9B3E0170
+  [19] 0xFFFFFFFFFFFFFFFE
+  [20] 0xFFFF00000014
+  [21] 0x2C6F61A8100
+=== tid 33876 ===
+  [ 0] ntdll.dll+166A64
+  [ 1] ntdll.dll+D3194
+  [ 2] KERNELBASE.dll+8CCA1
+  [ 3] SkyrimSE  BSReadWriteLock::LockForWrite+5B (ID 68234)
+  [ 4] SkyrimSE  ExtraAliasInstanceArray::sub+DF (ID 12718)
+  [ 5] SkyrimSE  ID 12046+E8
+  [ 6] AliasLockDeadlockFix.dll+1D125
+  [ 7] 0x14
+

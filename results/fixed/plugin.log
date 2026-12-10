@@ -1,0 +1,132 @@
+[2026-12-11 00:10:32.433] [info] [t49928] Runtime 1.6.1170.0
+[2026-12-11 00:10:32.433] [info] [t49928] [General] EnableFix=true
+[2026-12-11 00:10:32.433] [info] [t49928] [test] TEST BUILD. ArmPlugin=AliasLockDeadlockFixTest.esp ArmLocalFormID=0x800 EffectLocalFormID=0x802 FillQuestLocalFormID=0x804 RendezvousTimeoutMs=15000 AfterEnterHoldMs=300 WatchdogMs=5000
+[2026-12-11 00:10:32.433] [info] [t49928] Patched ID 12050+0x86 for alias iteration without the lock during callbacks.
+[2026-12-11 00:10:32.434] [info] [t49928] [test] reproduction hooks installed (thread A calls ID 12046/12047, watchdog 5000 ms)
+[2026-12-11 00:11:33.541] [info] [t7848] [test] arm global FEFE2800, test effect FEFE2802, fill quest FEFE2804 from AliasLockDeadlockFixTest.esp
+[2026-12-11 00:13:30.321] [info] [t55908] [test] B holds the player's alias array read lock (array 0x1aee1992500), starting A
+[2026-12-11 00:13:30.323] [info] [t44372] [test] A enters ID 12046 (B is holding): list write lock, then alias array write lock
+[2026-12-11 00:13:30.624] [info] [t55908] [test] B resumes after 303 ms (A entered); calling the alias callbacks next
+[2026-12-11 00:13:30.625] [info] [t44372] [test] A fill returned after 301 ms
+[2026-12-11 00:13:30.625] [info] [t44372] [test] A removed the test alias instance (ID 12047)
+[2026-12-11 00:13:30.625] [info] [t55908] [test] B relay returned after 303 ms (callbacks=543)
+[2026-12-11 00:13:39.746] [info] [t56552] [test] B holds the player's alias array read lock (array 0x1aee1992500), starting A
+[2026-12-11 00:13:39.748] [info] [t48336] [test] A enters ID 12046 (B is holding): list write lock, then alias array write lock
+[2026-12-11 00:13:40.048] [info] [t56552] [test] B resumes after 302 ms (A entered); calling the alias callbacks next
+[2026-12-11 00:13:40.050] [info] [t48336] [test] A fill returned after 301 ms
+[2026-12-11 00:13:40.050] [info] [t48336] [test] A removed the test alias instance (ID 12047)
+[2026-12-11 00:13:40.050] [info] [t56552] [test] B relay returned after 304 ms (callbacks=543)
+[2026-12-11 00:13:42.036] [info] [t47628] [test] B holds the player's alias array read lock (array 0x1aee1992500), starting A
+[2026-12-11 00:13:42.038] [info] [t54048] [test] A enters ID 12046 (B is holding): list write lock, then alias array write lock
+[2026-12-11 00:13:42.339] [info] [t47628] [test] B resumes after 302 ms (A entered); calling the alias callbacks next
+[2026-12-11 00:13:42.340] [info] [t54048] [test] A fill returned after 301 ms
+[2026-12-11 00:13:42.340] [info] [t54048] [test] A removed the test alias instance (ID 12047)
+[2026-12-11 00:13:42.340] [info] [t47628] [test] B relay returned after 303 ms (callbacks=543)
+[2026-12-11 00:13:44.336] [info] [t56552] [test] B holds the player's alias array read lock (array 0x1aee1992500), starting A
+[2026-12-11 00:13:44.338] [info] [t4416] [test] A enters ID 12046 (B is holding): list write lock, then alias array write lock
+[2026-12-11 00:13:44.641] [info] [t56552] [test] B resumes after 305 ms (A entered); calling the alias callbacks next
+[2026-12-11 00:13:44.642] [info] [t4416] [test] A fill returned after 303 ms
+[2026-12-11 00:13:44.642] [info] [t4416] [test] A removed the test alias instance (ID 12047)
+[2026-12-11 00:13:44.643] [info] [t56552] [test] B relay returned after 306 ms (callbacks=543)
+[2026-12-11 00:13:46.398] [info] [t48488] [test] B holds the player's alias array read lock (array 0x1aee1992500), starting A
+[2026-12-11 00:13:46.400] [info] [t56956] [test] A enters ID 12046 (B is holding): list write lock, then alias array write lock
+[2026-12-11 00:13:46.703] [info] [t48488] [test] B resumes after 305 ms (A entered); calling the alias callbacks next
+[2026-12-11 00:13:46.704] [info] [t56956] [test] A fill returned after 303 ms
+[2026-12-11 00:13:46.704] [info] [t56956] [test] A removed the test alias instance (ID 12047)
+[2026-12-11 00:13:46.705] [info] [t48488] [test] B relay returned after 307 ms (callbacks=543)
+[2026-12-11 00:13:48.717] [info] [t56552] [test] B holds the player's alias array read lock (array 0x1aee1992500), starting A
+[2026-12-11 00:13:48.721] [info] [t50016] [test] A enters ID 12046 (B is holding): list write lock, then alias array write lock
+[2026-12-11 00:13:49.022] [info] [t56552] [test] B resumes after 304 ms (A entered); calling the alias callbacks next
+[2026-12-11 00:13:49.023] [info] [t50016] [test] A fill returned after 302 ms
+[2026-12-11 00:13:49.023] [info] [t50016] [test] A removed the test alias instance (ID 12047)
+[2026-12-11 00:13:49.024] [info] [t56552] [test] B relay returned after 306 ms (callbacks=543)
+[2026-12-11 00:13:51.077] [info] [t56552] [test] B holds the player's alias array read lock (array 0x1aee1992500), starting A
+[2026-12-11 00:13:51.080] [info] [t4116] [test] A enters ID 12046 (B is holding): list write lock, then alias array write lock
+[2026-12-11 00:13:51.382] [info] [t56552] [test] B resumes after 304 ms (A entered); calling the alias callbacks next
+[2026-12-11 00:13:51.383] [info] [t4116] [test] A fill returned after 303 ms
+[2026-12-11 00:13:51.383] [info] [t4116] [test] A removed the test alias instance (ID 12047)
+[2026-12-11 00:13:51.384] [info] [t56552] [test] B relay returned after 306 ms (callbacks=543)
+[2026-12-11 00:13:53.386] [info] [t27676] [test] B holds the player's alias array read lock (array 0x1aee1992500), starting A
+[2026-12-11 00:13:53.388] [info] [t56364] [test] A enters ID 12046 (B is holding): list write lock, then alias array write lock
+[2026-12-11 00:13:53.689] [info] [t27676] [test] B resumes after 302 ms (A entered); calling the alias callbacks next
+[2026-12-11 00:13:53.689] [info] [t56364] [test] A fill returned after 301 ms
+[2026-12-11 00:13:53.689] [info] [t56364] [test] A removed the test alias instance (ID 12047)
+[2026-12-11 00:13:53.690] [info] [t27676] [test] B relay returned after 303 ms (callbacks=543)
+[2026-12-11 00:13:55.792] [info] [t47628] [test] B holds the player's alias array read lock (array 0x1aee1992500), starting A
+[2026-12-11 00:13:55.795] [info] [t55144] [test] A enters ID 12046 (B is holding): list write lock, then alias array write lock
+[2026-12-11 00:13:56.097] [info] [t47628] [test] B resumes after 305 ms (A entered); calling the alias callbacks next
+[2026-12-11 00:13:56.098] [info] [t55144] [test] A fill returned after 303 ms
+[2026-12-11 00:13:56.098] [info] [t55144] [test] A removed the test alias instance (ID 12047)
+[2026-12-11 00:13:56.099] [info] [t47628] [test] B relay returned after 306 ms (callbacks=543)
+[2026-12-11 00:13:57.861] [info] [t47628] [test] B holds the player's alias array read lock (array 0x1aee1992500), starting A
+[2026-12-11 00:13:57.864] [info] [t51356] [test] A enters ID 12046 (B is holding): list write lock, then alias array write lock
+[2026-12-11 00:13:58.166] [info] [t47628] [test] B resumes after 305 ms (A entered); calling the alias callbacks next
+[2026-12-11 00:13:58.167] [info] [t51356] [test] A fill returned after 302 ms
+[2026-12-11 00:13:58.167] [info] [t51356] [test] A removed the test alias instance (ID 12047)
+[2026-12-11 00:13:58.167] [info] [t47628] [test] B relay returned after 306 ms (callbacks=543)
+[2026-12-11 00:14:00.232] [info] [t27676] [test] B holds the player's alias array read lock (array 0x1aee1992500), starting A
+[2026-12-11 00:14:00.234] [info] [t56336] [test] A enters ID 12046 (B is holding): list write lock, then alias array write lock
+[2026-12-11 00:14:00.535] [info] [t27676] [test] B resumes after 303 ms (A entered); calling the alias callbacks next
+[2026-12-11 00:14:00.537] [info] [t56336] [test] A fill returned after 302 ms
+[2026-12-11 00:14:00.537] [info] [t56336] [test] A removed the test alias instance (ID 12047)
+[2026-12-11 00:14:00.538] [info] [t27676] [test] B relay returned after 306 ms (callbacks=543)
+[2026-12-11 00:14:02.578] [info] [t27676] [test] B holds the player's alias array read lock (array 0x1aee1992500), starting A
+[2026-12-11 00:14:02.581] [info] [t40460] [test] A enters ID 12046 (B is holding): list write lock, then alias array write lock
+[2026-12-11 00:14:02.883] [info] [t27676] [test] B resumes after 305 ms (A entered); calling the alias callbacks next
+[2026-12-11 00:14:02.884] [info] [t40460] [test] A fill returned after 302 ms
+[2026-12-11 00:14:02.884] [info] [t40460] [test] A removed the test alias instance (ID 12047)
+[2026-12-11 00:14:02.884] [info] [t27676] [test] B relay returned after 306 ms (callbacks=543)
+[2026-12-11 00:14:04.929] [info] [t48488] [test] B holds the player's alias array read lock (array 0x1aee1992500), starting A
+[2026-12-11 00:14:04.931] [info] [t57116] [test] A enters ID 12046 (B is holding): list write lock, then alias array write lock
+[2026-12-11 00:14:05.231] [info] [t48488] [test] B resumes after 302 ms (A entered); calling the alias callbacks next
+[2026-12-11 00:14:05.233] [info] [t57116] [test] A fill returned after 301 ms
+[2026-12-11 00:14:05.233] [info] [t57116] [test] A removed the test alias instance (ID 12047)
+[2026-12-11 00:14:05.233] [info] [t48488] [test] B relay returned after 304 ms (callbacks=544)
+[2026-12-11 00:14:07.309] [info] [t55908] [test] B holds the player's alias array read lock (array 0x1aee1992500), starting A
+[2026-12-11 00:14:07.311] [info] [t12996] [test] A enters ID 12046 (B is holding): list write lock, then alias array write lock
+[2026-12-11 00:14:07.611] [info] [t55908] [test] B resumes after 302 ms (A entered); calling the alias callbacks next
+[2026-12-11 00:14:07.612] [info] [t12996] [test] A fill returned after 300 ms
+[2026-12-11 00:14:07.612] [info] [t12996] [test] A removed the test alias instance (ID 12047)
+[2026-12-11 00:14:07.612] [info] [t55908] [test] B relay returned after 303 ms (callbacks=544)
+[2026-12-11 00:14:09.673] [info] [t27676] [test] B holds the player's alias array read lock (array 0x1aee1992500), starting A
+[2026-12-11 00:14:09.675] [info] [t56664] [test] A enters ID 12046 (B is holding): list write lock, then alias array write lock
+[2026-12-11 00:14:09.975] [info] [t27676] [test] B resumes after 302 ms (A entered); calling the alias callbacks next
+[2026-12-11 00:14:09.976] [info] [t56664] [test] A fill returned after 300 ms
+[2026-12-11 00:14:09.976] [info] [t56664] [test] A removed the test alias instance (ID 12047)
+[2026-12-11 00:14:09.976] [info] [t27676] [test] B relay returned after 303 ms (callbacks=544)
+[2026-12-11 00:14:11.961] [info] [t47348] [test] B holds the player's alias array read lock (array 0x1aee1992500), starting A
+[2026-12-11 00:14:11.963] [info] [t28452] [test] A enters ID 12046 (B is holding): list write lock, then alias array write lock
+[2026-12-11 00:14:12.263] [info] [t47348] [test] B resumes after 302 ms (A entered); calling the alias callbacks next
+[2026-12-11 00:14:12.264] [info] [t28452] [test] A fill returned after 301 ms
+[2026-12-11 00:14:12.264] [info] [t28452] [test] A removed the test alias instance (ID 12047)
+[2026-12-11 00:14:12.265] [info] [t47348] [test] B relay returned after 304 ms (callbacks=544)
+[2026-12-11 00:14:14.291] [info] [t48488] [test] B holds the player's alias array read lock (array 0x1aee1992500), starting A
+[2026-12-11 00:14:14.293] [info] [t34812] [test] A enters ID 12046 (B is holding): list write lock, then alias array write lock
+[2026-12-11 00:14:14.594] [info] [t48488] [test] B resumes after 302 ms (A entered); calling the alias callbacks next
+[2026-12-11 00:14:14.596] [info] [t34812] [test] A fill returned after 302 ms
+[2026-12-11 00:14:14.596] [info] [t34812] [test] A removed the test alias instance (ID 12047)
+[2026-12-11 00:14:14.596] [info] [t48488] [test] B relay returned after 304 ms (callbacks=544)
+[2026-12-11 00:14:16.641] [info] [t55908] [test] B holds the player's alias array read lock (array 0x1aee1992500), starting A
+[2026-12-11 00:14:16.643] [info] [t55896] [test] A enters ID 12046 (B is holding): list write lock, then alias array write lock
+[2026-12-11 00:14:16.943] [info] [t55908] [test] B resumes after 302 ms (A entered); calling the alias callbacks next
+[2026-12-11 00:14:16.944] [info] [t55896] [test] A fill returned after 300 ms
+[2026-12-11 00:14:16.944] [info] [t55896] [test] A removed the test alias instance (ID 12047)
+[2026-12-11 00:14:16.944] [info] [t55908] [test] B relay returned after 303 ms (callbacks=544)
+[2026-12-11 00:14:18.982] [info] [t47348] [test] B holds the player's alias array read lock (array 0x1aee1992500), starting A
+[2026-12-11 00:14:18.984] [info] [t19524] [test] A enters ID 12046 (B is holding): list write lock, then alias array write lock
+[2026-12-11 00:14:19.285] [info] [t47348] [test] B resumes after 302 ms (A entered); calling the alias callbacks next
+[2026-12-11 00:14:19.286] [info] [t19524] [test] A fill returned after 301 ms
+[2026-12-11 00:14:19.286] [info] [t19524] [test] A removed the test alias instance (ID 12047)
+[2026-12-11 00:14:19.286] [info] [t47348] [test] B relay returned after 304 ms (callbacks=544)
+[2026-12-11 00:14:21.318] [info] [t48488] [test] B holds the player's alias array read lock (array 0x1aee1992500), starting A
+[2026-12-11 00:14:21.320] [info] [t54144] [test] A enters ID 12046 (B is holding): list write lock, then alias array write lock
+[2026-12-11 00:14:21.622] [info] [t48488] [test] B resumes after 303 ms (A entered); calling the alias callbacks next
+[2026-12-11 00:14:21.622] [info] [t54144] [test] A fill returned after 301 ms
+[2026-12-11 00:14:21.622] [info] [t54144] [test] A removed the test alias instance (ID 12047)
+[2026-12-11 00:14:21.622] [info] [t48488] [test] B relay returned after 303 ms (callbacks=544)
+[2026-12-11 00:14:23.661] [info] [t56552] [test] B holds the player's alias array read lock (array 0x1aee1992500), starting A
+[2026-12-11 00:14:23.664] [info] [t30480] [test] A enters ID 12046 (B is holding): list write lock, then alias array write lock
+[2026-12-11 00:14:23.964] [info] [t56552] [test] B resumes after 302 ms (A entered); calling the alias callbacks next
+[2026-12-11 00:14:23.965] [info] [t30480] [test] A fill returned after 301 ms
+[2026-12-11 00:14:23.965] [info] [t30480] [test] A removed the test alias instance (ID 12047)
+[2026-12-11 00:14:23.965] [info] [t56552] [test] B relay returned after 303 ms (callbacks=543)

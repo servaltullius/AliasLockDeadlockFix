@@ -94,24 +94,25 @@ CMake 옵션 `ALDF_TEST_HOOKS=ON`으로 만든 DLL에만 아래 지연 장치가
 
 덤프에 남은 순서(B가 L2 읽기 → A가 L1 쓰기 → A가 L2 쓰기 요청 → B가 L1 읽기 요청)를 그대로 강제한다.
 
-- **B 지점**: L2 읽기를 잡은 직후. 바닐라 모드에서는 12050+0x86의 호출을 원래 12720으로 그대로 넘기는 얇은 감싸개가 스레드 변수에 functor와 배열을 적어 두고, 12720+0x30의 `LockForRead` 호출 감싸개가 잠금을 잡은 뒤 그 값을 읽는다. 12720 본문은 바닐라 그대로다. 수정 모드에서는 `ForEachAliasUnlocked`의 같은 자리(L2 읽기 직후, 복사 전)에서 한다. 조건은 시험 전역 변수가 켜져 있고, 배열이 플레이어의 것이고, functor가 `EventRelayFunctor`이고 이벤트 이름이 `OnMagicEffectApply`인 경우다. 조건이 맞으면 "B가 L2를 쥠" 신호를 올리고, A가 들어올 때까지(최대 `RendezvousTimeoutMs`) 기다린 뒤 300ms 더 기다리고 진행한다. 한 번 쓰면 전역 변수를 0으로 내린다.
-- **A 지점**: 19652+0x3D의 12046 호출을 감싼다. 시험 전역 변수가 켜져 있고 목록이 플레이어의 것이면 "B가 L2를 쥠" 신호를 기다린 뒤 "A 진입" 신호를 올리고 12046을 부른다.
-- **감시**: B 지점 통과 후 12050의 12720 호출(바닐라) 또는 functor 순회(수정)가 5초 안에 끝나지 않으면 감시 스레드가 `DEADLOCK suspected`를 로그에 남긴다. A의 12046 반환도 같은 방식으로 기록한다.
+- **B**: 엔진이 시험 효과(`ALDF_TestEffect`)의 `OnMagicEffectApply`를 플레이어 별칭으로 중계하는 실제 경로(12050 → 12720 → `EventRelayFunctor`)다. L2 읽기를 잡은 직후에 멈춘다. 바닐라 모드에서는 12050+0x86의 호출을 원래 12720으로 그대로 넘기는 얇은 감싸개가 스레드 변수에 functor와 배열을 적어 두고, 12720+0x30의 `LockForRead` 호출 감싸개가 잠금을 잡은 뒤 그 값을 읽는다. 12720 본문은 그 호출 하나 말고는 바닐라 그대로다. 수정 모드에서는 `ForEachAliasUnlocked`의 같은 자리(L2 읽기 직후, 복사 전)에서 멈춘다. 조건은 시험 전역 변수가 켜져 있고, 배열이 플레이어의 것이고, functor가 `EventRelayFunctor`이고, 이벤트 이름이 `OnMagicEffectApply`이며, 이벤트의 효과가 `ALDF_TestEffect`인 경우다(`EventRelayFunctor`+0x10 → `MagicEffectApplyArguments`+0x8 → `TESMagicEffectApplyEvent::magicEffect`, 53978·54033 디스어셈블). 조건이 맞으면 A를 시작하고, A가 12046에 들어갈 때까지(최대 `RendezvousTimeoutMs`) 기다린 뒤 300ms 더 기다리고 진행한다. 한 번 쓰면 전역 변수를 0으로 내린다.
+- **A**: 플러그인이 만든 별도 스레드가 엔진의 별칭 추가 함수 12046을 `(플레이어 extraList, ALDF_FillQuest, 그 별칭 0, nullptr)`로 직접 부른다. 덤프 두 개에서 L1 쓰기를 쥐고 L2 쓰기를 기다린 바로 그 함수이고, 잠금 동작은 12046 → 12718의 바닐라 코드 그대로다. 끝나면 12047로 같은 인스턴스를 지운다.
+- **감시**: B가 멈춤을 끝낸 뒤 중계가 5초 안에 끝나지 않으면 감시 스레드가 `DEADLOCK suspected`를 로그에 남긴다. A가 12046 안에 5.3초 넘게 있어도 같다.
+
+A를 퀘스트 시작으로 촉발하지 않은 이유(측정, 2026-12-11 시험 로그): 퀘스트 시작(`Quest.Start`, 콘솔 `startquest`)과 주문 시전(`Spell.Cast`)은 둘 다 메인 스레드의 프레임에서 출발한다. 멈춘 작업 스레드는 그 프레임을 붙잡아 다른 촉발이 실행되지 못한다. A를 먼저 멈추면 B가 15초 동안 오지 않았고, B를 먼저 멈추면 콘솔 명령이 15초 동안 실행되지 않았다. 덤프의 A는 IO 작업 스레드에서 이미 진행 중이던 퀘스트 시작이었다. 시험에서는 같은 함수를 프레임과 묶이지 않은 스레드에서 불러 그 상황을 만든다.
 
 ### 시험용 플러그인 (`AliasLockDeadlockFixTest.esp`, 저장소의 `tests/ingame/`)
 
 - `ALDF_TestArm`(전역 변수): 1이면 다음 한 번의 경합을 일으킨다.
 - `ALDF_EventCount`(전역 변수): 별칭 스크립트가 받은 시험 효과 이벤트 수.
 - `ALDF_ProbeQuest`(게임 시작 시 실행): 별칭 `Player`(PlayerRef 고정)에 `ALDF_ProbeAliasScript`. `OnMagicEffectApply`에서 효과가 `ALDF_TestEffect`이면 `ALDF_EventCount`를 1 올린다.
-- `ALDF_FillQuest`(수동 시작): 별칭 `Target`(PlayerRef 고정). 시작하면 A 경로(12046)를 탄다.
+- `ALDF_FillQuest`: 별칭 `Target` 하나. A가 이 퀘스트·별칭으로 12046을 부른다. 퀘스트 자체는 시작하지 않는다.
 - `ALDF_TestEffect`/`ALDF_TestSpell`: 스크립트형 자기 대상 즉시 효과 하나. 겉으로 보이는 영향이 없다.
 
-### 한 번의 시행
+### 한 번의 시행 (`tests/ingame/run_trials.py`)
 
-1. `ALDF_FillQuest`가 멈춰 있고 `ALDF_TestArm`=1.
-2. devbench `papyrus call`로 `ALDF_FillQuest.Start()`와 `ALDF_TestSpell.Cast(player, player)`를 연달아 부른다.
-3. 판정: 바닐라 모드는 로그의 `DEADLOCK suspected`와 게임 멈춤, SkyrimDiag Hang 덤프와 분석기의 `engine_lock_deadlock`. 수정 모드는 로그에 A·B 모두 반환, `ALDF_EventCount`가 1 증가, 게임이 계속 응답.
-4. 수정 모드는 `ALDF_FillQuest.Stop()`으로 되돌리고 반복한다.
+1. `ALDF_TestArm`=1.
+2. devbench `papyrus call`로 `ALDF_TestSpell.Cast(player, player)`.
+3. 판정: 바닐라 모드는 로그의 `DEADLOCK suspected`와 게임 멈춤, SkyrimDiag Hang 덤프와 분석기의 `engine_lock_deadlock`. 수정 모드는 로그에 두 스레드가 만났음(`A enters ID 12046 (B is holding)`, `(A entered)`), A·B 모두 반환, 인스턴스 제거, `ALDF_EventCount`가 1 증가, 게임이 계속 응답.
 
 통과 기준: 바닐라 N/N 교착, 수정 0/N 교착, 수정에서 시행마다 이벤트 1건 전달.
 
