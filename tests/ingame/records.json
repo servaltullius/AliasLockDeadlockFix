@@ -123,5 +123,86 @@
         }
       }
     ]
+  },
+  {
+    "record_type": "GlobalFloat",
+    "editorid": "ALDF_PathArm",
+    "ops": [{ "field_path": "Data", "value": "0" }]
+  },
+  {
+    "record_type": "GlobalFloat",
+    "editorid": "ALDF_PathStartCount",
+    "ops": [{ "field_path": "Data", "value": "0" }]
+  },
+  {
+    "record_type": "GlobalFloat",
+    "editorid": "ALDF_PathFinishCount",
+    "ops": [{ "field_path": "Data", "value": "0" }]
+  },
+  {
+    "record_type": "MagicEffect",
+    "editorid": "ALDF_PathEffect",
+    "ops": [
+      { "field_path": "Name", "value": "ALDF Path Effect" },
+      { "field_path": "Archetype", "compose": { "type": "MagicEffectArchetype", "fields": { "Type": "Script", "ActorValue": "None" } } },
+      { "field_path": "CastType", "value": "ConstantEffect" },
+      { "field_path": "TargetType", "value": "Self" },
+      { "field_path": "MagicSkill", "value": "None" },
+      { "field_path": "ResistValue", "value": "None" },
+      { "field_path": "SecondActorValue", "value": "None" },
+      { "field_path": "BaseCost", "value": "0" },
+      { "field_path": "Flags", "op": "Add", "value": "HideInUI" },
+      { "field_path": "Flags", "op": "Add", "value": "NoMagnitude" },
+      { "field_path": "Flags", "op": "Add", "value": "NoArea" },
+      { "field_path": "Flags", "op": "Add", "value": "NoDuration" },
+      { "field_path": "Flags", "op": "Add", "value": "Painless" },
+      { "field_path": "Flags", "op": "Add", "value": "NoHitEffect" },
+      {
+        "field_path": "VirtualMachineAdapter",
+        "compose": {
+          "type": "VirtualMachineAdapter",
+          "fields": { "Version": "5", "ObjectFormat": "2" },
+          "sets": [
+            {
+              "path": "Scripts",
+              "verb": "Add",
+              "compose": {
+                "type": "ScriptEntry",
+                "fields": { "Name": "ALDF_PathEffectScript", "Flags": "Local" },
+                "sets": [
+                  { "path": "Properties", "verb": "Add", "compose": { "type": "ScriptObjectProperty", "fields": { "Name": "StartCount", "Flags": "Edited", "Alias": "-1" }, "sets": [{ "path": "Object", "value": "@ALDF_PathStartCount" }] } },
+                  { "path": "Properties", "verb": "Add", "compose": { "type": "ScriptObjectProperty", "fields": { "Name": "FinishCount", "Flags": "Edited", "Alias": "-1" }, "sets": [{ "path": "Object", "value": "@ALDF_PathFinishCount" }] } }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "record_type": "Spell",
+    "editorid": "ALDF_PathAbility",
+    "ops": [
+      { "field_path": "Name", "value": "ALDF Path Ability" },
+      { "field_path": "Type", "value": "Ability" },
+      { "field_path": "CastType", "value": "ConstantEffect" },
+      { "field_path": "TargetType", "value": "Self" },
+      { "field_path": "BaseCost", "value": "0" },
+      { "field_path": "Flags", "op": "Add", "value": "ManualCostCalc" },
+      { "field_path": "Flags", "op": "Add", "value": "NoAbsorbOrReflect" },
+      { "field_path": "EquipmentType", "value": "013F44:Skyrim.esm" },
+      {
+        "field_path": "Effects",
+        "op": "Add",
+        "compose": {
+          "type": "Effect",
+          "sets": [
+            { "path": "BaseEffect", "value": "@ALDF_PathEffect" },
+            { "path": "Data", "compose": { "type": "EffectData", "fields": { "Magnitude": "0", "Area": "0", "Duration": "0" } } }
+          ]
+        }
+      }
+    ]
   }
 ]

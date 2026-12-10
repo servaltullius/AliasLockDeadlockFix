@@ -1,0 +1,87 @@
+나머지 세 경로, 바닐라 모드 (EnableFix=false, 시험용 DLL, 2026-12-11 01:55~02:08)
+실행마다 게임을 새로 띄워 TN_autotest_base를 불러온 뒤 시행 1회. 멈추면 SkyrimDiag(rc8) Hang 덤프가 생긴 뒤 강제 종료.
+플러그인 로그 파일은 다음 실행이 덮어써서 남지 않았다. 아래 [test-path] 줄은 각 시행 직후 로그에서 그대로 옮긴 것이다.
+스택은 perf-probe dumpstack.py로 풀었다(SkyrimSE 프레임은 Address Library ID, 0x로 시작하는 쓰레기 프레임은 뺌).
+
+== 설치 (첫 실행, 01:55:51) ==
+[test-path] PathArmLocalFormID=0x806 FillQuestLocalFormID=0x804 in AliasLockDeadlockFixTest.esp
+[test] vanilla mode: engine code unchanged; EventRelayFunctor vtable (ID 217029) slot 1 (ID 54030) wrapped, unwind info found
+[test-path] path reproduction installed (vanilla mode): visitor vtables (ID 207685/207687) slot 1 wrapped, ID 12721+0x3B LockForRead call wrapped
+[test-path] path arm global FEFE2806, fill quest FEFE2804
+
+== 실행 1: 해제 (ID 38754) — SkyrimDiag_Hang_20261211_015859_267.dmp ==
+[2026-12-11 01:58:47.572] [t55660] [test-path] B starts a dispel (ID 38754) trial
+[2026-12-11 01:58:47.572] [t55660] [test-path] B (dispel (ID 38754)) holds at its first DispelAliasSpellVisitor call, starting A
+[2026-12-11 01:58:47.574] [t33876] [test-path] A enters ID 12046 (B is holding): list write lock, then alias array write lock
+[2026-12-11 01:58:47.877] [t55660] [test-path] B resumes after 305 ms (A entered)
+[2026-12-11 01:58:53.058] [t8260] [test-path] DEADLOCK suspected: B (thread 55660) has not returned 5180 ms after its hold ended
+[2026-12-11 01:58:53.058] [t8260] [test-path] DEADLOCK suspected: A (thread 33876) has been inside ID 12046 for 5483 ms
+
+B (tid 55660)
+  [ 3] BSReadWriteLock::LockForRead+53 (ID 68233)
+  [ 4] ExtraDataList::GetExtraData+3D (ID 12329)
+  [ 5] ExtraDataList::GetUniqueIDs+1A (ID 12030)
+  [ 6] SkyrimScript::HandlePolicy::Func4+95 (ID 53508)
+  [ 7] ID 54079+100
+  [ 8] ActiveMagicEffectEventArguments::Func1+8B (ID 54233)
+  [ 9] BSScript::Internal::VirtualMachine::Func39+14E (ID 104804)
+  [10] BSScript::Internal::VirtualMachine::Func36+2B6 (ID 104800)
+  [11] BSTEventSink<TESActiveEffectApplyRemoveEvent>::Handle+F4 (ID 53960)
+  [12] ID 34128+136
+  [13] ScriptEventSourceHolder::SendActiveEffectApplyRemoveEvent+5B (ID 34129)
+  [14] ActiveEffect::Update+684 (ID 34092)
+  [15] MagicTarget::DispelEffect+DB (ID 34505)
+  [16] DispelAliasSpellVisitor::Func1+D3 (ID 38848)
+  [17] ExtraAliasInstanceArray::sub+6A (ID 12720)   <- L2 읽기 보유
+  [18] Character::sub+159 (ID 38754)
+  [19] AliasLockDeadlockFix.dll+21641               <- 시험 스레드 B
+A (tid 33876)
+  [ 3] BSReadWriteLock::LockForWrite+5B (ID 68234)
+  [ 4] ExtraAliasInstanceArray::sub+DF (ID 12718)
+  [ 5] ID 12046+E8                                   <- L1 쓰기 보유
+  [ 6] AliasLockDeadlockFix.dll+21221               <- 시험 스레드 A
+
+== 실행 2: 시전 (ID 38753) — SkyrimDiag_Hang_20261211_020312_466.dmp ==
+실행기가 먼저 Actor.DispelSpell(ALDF_PathAbility)로 능력을 지웠다(effect_before=False).
+[2026-12-11 02:03:00.724] [t39972] [test-path] B starts a cast (ID 38753) trial
+[2026-12-11 02:03:00.724] [t39972] [test-path] B (cast (ID 38753)) holds at its first CastAliasSpellVisitor call, starting A
+[2026-12-11 02:03:00.726] [t25804] [test-path] A enters ID 12046 (B is holding): list write lock, then alias array write lock
+[2026-12-11 02:03:01.027] [t39972] [test-path] B resumes after 302 ms (A entered)
+[2026-12-11 02:03:06.078] [t55196] [test-path] DEADLOCK suspected: B (thread 39972) has not returned 5050 ms after its hold ended
+[2026-12-11 02:03:06.078] [t55196] [test-path] DEADLOCK suspected: A (thread 25804) has been inside ID 12046 for 5351 ms
+
+B (tid 39972)
+  [ 3] BSReadWriteLock::LockForRead+53 (ID 68233)
+  [ 4] Actor::GetGhost+44 (ID 37275)
+  [ 5] MagicTarget::Func1+40 (ID 38786)
+  [ 6] MagicCaster::FindTargets+D88 (ID 34410)
+  [ 7] PermanentMagicFunctor::operator+15B (ID 34464)
+  [ 8] CastAliasSpellVisitor::Func1+4C (ID 38846)
+  [ 9] ExtraAliasInstanceArray::sub+6A (ID 12720)   <- L2 읽기 보유
+  [10] Actor::CastPermanentMagic+142 (ID 38753)
+  [11] AliasLockDeadlockFix.dll+21659               <- 시험 스레드 B
+A (tid 25804)
+  [ 3] BSReadWriteLock::LockForWrite+5B (ID 68234)
+  [ 4] ExtraAliasInstanceArray::sub+DF (ID 12718)
+  [ 5] ID 12046+E8
+  [ 6] AliasLockDeadlockFix.dll+21221
+
+== 실행 3: 패키지 (ID 12057 -> 12721) — SkyrimDiag_Hang_20261211_020703_271.dmp ==
+[2026-12-11 02:06:51.515] [t52932] [test-path] B starts a package (ID 12057 -> 12721) trial
+[2026-12-11 02:06:51.515] [t52932] [test-path] B (package (ID 12057 -> 12721)) holds at ID 12721 with the alias array read lock, starting A
+[2026-12-11 02:06:51.517] [t10376] [test-path] A enters ID 12046 (B is holding): list write lock, then alias array write lock
+[2026-12-11 02:06:51.818] [t52932] [test-path] B resumes after 302 ms (A entered)
+[2026-12-11 02:06:56.863] [t48888] [test-path] DEADLOCK suspected: B (thread 52932) has not returned 5045 ms after its hold ended
+[2026-12-11 02:06:56.863] [t48888] [test-path] DEADLOCK suspected: A (thread 10376) has been inside ID 12046 for 5346 ms
+
+B (tid 52932)
+  [ 3] BSReadWriteLock::LockForRead+53 (ID 68233)
+  [ 4] ID 11737+30                                   <- 한 번만 실행 패키지 검사, 플레이어 extraList
+  [ 5] TESPackage::sub+8B (ID 29619)
+  [ 6] ExtraAliasInstanceArray::sub+8B (ID 12721)   <- L2 읽기 보유 (12057은 꼬리 분기라 프레임 없음)
+  [ 7] AliasLockDeadlockFix.dll+215AB               <- 시험 스레드 B
+A (tid 10376)
+  [ 3] BSReadWriteLock::LockForWrite+5B (ID 68234)
+  [ 4] ExtraAliasInstanceArray::sub+DF (ID 12718)
+  [ 5] ID 12046+E8
+  [ 6] AliasLockDeadlockFix.dll+21221

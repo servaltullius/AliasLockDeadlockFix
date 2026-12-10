@@ -1,0 +1,23 @@
+{
+  "_comment": "Steps after records.json (housecarl_create into AliasLockDeadlockFixTest.esp, FormIDs 0x800-0x80A in array order). 1) housecarl_copy from 06AF41:Skyrim.esm (MQ105DoNothing, template DoNothing, flags 0) with new_editorid ALDF_PathPackage, seed_paths [PackageTemplate], into the same plugin: FormID 0x80B. 2) housecarl_apply these ops into the same plugin. 3) Compile ALDF_PathEffectScript.psc into the mod's Scripts folder (vanilla sources: <game>\\Data\\Source\\Scripts).",
+  "ops": [
+    {
+      "formid": "00080B:AliasLockDeadlockFixTest.esp",
+      "field_path": "Flags",
+      "op": "Add",
+      "value": "OncePerDay"
+    },
+    {
+      "formid": "000805:AliasLockDeadlockFixTest.esp",
+      "field_path": "Aliases[0].Spells",
+      "op": "Add",
+      "value": "00080A:AliasLockDeadlockFixTest.esp"
+    },
+    {
+      "formid": "000805:AliasLockDeadlockFixTest.esp",
+      "field_path": "Aliases[0].PackageData",
+      "op": "Add",
+      "value": "00080B:AliasLockDeadlockFixTest.esp"
+    }
+  ]
+}

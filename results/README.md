@@ -37,6 +37,21 @@
 
 - `trials-10.tsv`: 10회 시행. `plugin.log`: 그 실행의 플러그인 로그 전체.
 
+## paths-vanilla/ — 나머지 세 경로, 바닐라 모드 (`EnableFix=false`, 2026-12-11 01:55~02:08)
+
+시전(38753)·해제(38754)·패키지(12057 → 12721) 경로를 `tests/ingame/run_path_trials.py`로 한 실행에 한 번씩 돌렸다(design.md 5절 "나머지 세 경로 시험").
+
+- `trials.tsv`: 세 실행의 시행.
+- `log-and-dumps.txt`: 각 시행의 `[test-path]` 로그 줄과 Hang 덤프에서 푼 B·A 스택. 플러그인 로그 파일은 다음 실행이 덮어써서 남지 않았고, 로그 줄은 시행 직후 옮겨 둔 것이다.
+
+## paths-fixed/ — 나머지 세 경로, 수정 모드 (`EnableFix=true`, 02:08~02:13)
+
+- `trials-30.tsv`: 해제·시전·패키지 10라운드, 30회.
+- `relay-regression-5.tsv`: 같은 실행에서 기존 이벤트 중계 시험(`run_trials.py`) 5회.
+- `release-plugin.log`: 이어서 배포용 DLL로 띄운 실행의 플러그인 로그(네 지점 패치).
+
+열의 뜻(`run_path_trials.py`): `met`·`a_returned`·`a_removed`·`deadlock_logged`·`main_thread_ok`·`hung`은 위와 같다. `b_returned`는 B가 부른 엔진 함수가 돌아왔음, `a_blocked_ms`는 A의 12046 호출 시간, `effect_before`/`effect_after`는 플레이어가 `ALDF_PathEffect`를 가졌는지, `start_delta`/`finish_delta`는 `OnEffectStart`/`OnEffectFinish` 수, `package`는 패키지 검색 결과다. `ok`는 수정 모드에서 멈추지 않았고, 만났고, 모두 반환했고, 종류별 결과(시전: 능력이 생기고 시작 1건, 해제: 능력이 없어지고 종료 1건, 패키지: `ALDF_PathPackage` 반환)가 맞음을 뜻한다.
+
 ## harness-iterations/ — 재현 장치를 다듬던 단계 (최종 결과에 넣지 않음)
 
 - `iteration1-papyrus-start-then-cast.tsv`: A를 Papyrus `Quest.Start`로, B를 `Spell.Cast`로 촉발했다. A가 붙잡혀 있는 동안 B가 출발하지 못했다(23:57).

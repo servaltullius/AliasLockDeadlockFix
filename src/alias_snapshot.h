@@ -51,4 +51,58 @@ namespace aldf
             }
         }
     }
+
+    template <class Package, class ReadGuard, class Entries, class Lock, class Check, class Fallback,
+        class Allocate = decltype(&AllocateSnapshot<Package>)>
+    Package* FindAliasPackageUnlocked(const Entries& entries, Lock& lock, Check check, Fallback fallback,
+        Allocate allocate = AllocateSnapshot<Package>)
+    {
+        std::array<Package*, 64> local;
+        std::unique_ptr<Package*[]> heap;
+        auto* snapshot = local.data();
+        std::size_t count = 0;
+
+        {
+            const ReadGuard guard{ lock };
+            const auto entryCount = entries.size();
+            std::size_t capacity = 0;
+            for (std::size_t i = 0; i < entryCount; ++i) {
+                const auto* entry = entries[i];
+                if (entry && entry->instancedPackages) {
+                    capacity += entry->instancedPackages->size();
+                }
+            }
+            if (capacity > local.size()) {
+                heap = allocate(capacity);
+                snapshot = heap.get();
+            }
+
+            if (snapshot) {
+                for (std::size_t i = 0; i < entryCount; ++i) {
+                    const auto* entry = entries[i];
+                    if (!entry || !entry->instancedPackages) {
+                        continue;
+                    }
+                    const auto& packages = *entry->instancedPackages;
+                    const auto packageCount = packages.size();
+                    for (std::size_t j = 0; j < packageCount; ++j) {
+                        if (auto* package = packages[j]) {
+                            snapshot[count++] = package;
+                        }
+                    }
+                }
+            }
+        }
+
+        if (!snapshot) {
+            return fallback();
+        }
+
+        for (std::size_t i = 0; i < count; ++i) {
+            if (check(snapshot[i])) {
+                return snapshot[i];
+            }
+        }
+        return nullptr;
+    }
 }

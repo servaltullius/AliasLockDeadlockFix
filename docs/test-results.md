@@ -1,6 +1,6 @@
 # 게임 안 유도 경합 시험 결과 (2026-12-11)
 
-환경: Skyrim AE 1.6.1170, MO2 프로필 `TKL - MUNG ADDON - SPS Test`(플러그인 4,262개 활성), 세이브 `TN_autotest_base`(리버우드), 시험용 DLL(`build.cmd test`)과 `AliasLockDeadlockFixTest.esp`. 시험 방법은 [design.md](design.md) 5절, 실행기는 `tests/ingame/run_trials.py`.
+환경: Skyrim AE 1.6.1170, MO2 프로필 `TKL - MUNG ADDON - SPS Test`(플러그인 4,262개 활성), 세이브 `TN_autotest_base`(리버우드), 시험용 DLL(`build.cmd test`)과 `AliasLockDeadlockFixTest.esp`. 시험 방법은 [design.md](design.md) 5절, 실행기는 `tests/ingame/run_trials.py`(이벤트 중계)와 `tests/ingame/run_path_trials.py`(나머지 세 경로).
 
 플레이어 참조에 붙은 별칭 인스턴스는 543~544개였다(수정 모드 로그의 `callbacks=`). 자연 상태에서도 중계 하나가 별칭 잠금을 쥔 채 수백 번 콜백을 부른다는 뜻이다.
 
@@ -12,6 +12,8 @@
 | 바닐라, 첫 장치 (`EnableFix=false`) | 4회 실행 × 1 | 4/4 | 4/4 | 0/4 | [`results/vanilla/`](../results/vanilla/) 플러그인 로그의 `DEADLOCK suspected`, `dumps.txt`의 잠금 워드와 스택 |
 | 바닐라, vtable 장치 (`EnableFix=false`) | 3회 실행 × 1 | 3/3 | 3/3 | 0/3 | [`results/vanilla-vtable/`](../results/vanilla-vtable/) 플러그인 로그, SkyrimDiag 분석기 3/3 `engine_lock_deadlock`/`confirmed_cycle` |
 | 수정, vtable 장치 빌드 (`EnableFix=true`) | 10 | 10/10 | 0/10 | 10/10, 매번 정확히 1건 | [`results/fixed-vtable/`](../results/fixed-vtable/) 시행 표와 플러그인 로그 |
+| 나머지 세 경로, 바닐라 (`EnableFix=false`) | 시전·해제·패키지 각 1회 실행 × 1 | 3/3 | 3/3 | 해당 없음 | [`results/paths-vanilla/`](../results/paths-vanilla/) 로그 줄과 덤프의 B·A 스택 |
+| 나머지 세 경로, 수정 (`EnableFix=true`) | 30 (종류별 10) + 이벤트 중계 5 | 35/35 | 0/35 | 시전 10/10 시작 1건, 해제 10/10 종료 1건, 패키지 10/10 시험 패키지, 중계 5/5 | [`results/paths-fixed/`](../results/paths-fixed/) 시행 표 |
 
 첫 장치는 바닐라 모드에서 12050+0x86과 12720+0x30의 호출을 바꿨다. vtable 장치는 엔진 코드를 바꾸지 않고 `EventRelayFunctor` vtable의 슬롯 하나만 바꾼다([design.md](design.md) 5절). 덤프 분석기가 교착을 판정하게 하려고 바꿨다.
 
@@ -67,21 +69,52 @@ SkyrimDiag 분석기(PR #458 워크트리 `build-win/bin`, 2026-12-10 23:25 빌�
 - A는 300~303ms 막혔다가 진행했다. B의 중계는 303~306ms 뒤 돌아왔고 콜백은 매번 543번이었다.
 - `ALDF_EventCount`는 0에서 10으로 시행마다 정확히 1씩 늘었다. 시전부터 반영까지 378~687ms. 게임은 계속 응답했다.
 
+## 나머지 세 경로 (측정, 2026-12-11 01:55~02:13)
+
+design.md 3절의 시전(38753)·해제(38754)·패키지(12057 → 12721) 경로를 5절 "나머지 세 경로 시험"대로 돌렸다. 시험 플러그인에 능력(`ALDF_PathAbility`, 스크립트 효과 `ALDF_PathEffect`)과 한 번만 실행 패키지(`ALDF_PathPackage`, PKDT 플래그 0x400을 ESP 바이트에서 확인)를 더해 프로브 별칭에 붙였다. SkyrimDiag 헬퍼는 rc8 그대로다.
+
+### 바닐라 모드: 세 경로 모두 교착
+
+| 경로 | B 스레드 | A 스레드 | Hang 덤프 | B가 L1 읽기를 기다린 자리 |
+|---|---|---|---|---|
+| 해제 | 55660 | 33876 | `SkyrimDiag_Hang_20261211_015859_267.dmp` | `DispelAliasSpellVisitor`(38848) → `MagicTarget::Dispel`(34505) → `ActiveEffect::Update`(34092) → `SendActiveEffectApplyRemoveEvent`(34129) → 싱크 53960 → VM 104800 → 104804 → `ActiveMagicEffectEventArguments`(54233) → 54079 → `HandlePolicy::Func4` → `GetUniqueIDs` → `GetExtraData` |
+| 시전 | 39972 | 25804 | `SkyrimDiag_Hang_20261211_020312_466.dmp` | `CastAliasSpellVisitor`(38846) → `PermanentMagicFunctor`(34464) → `MagicCaster::FindTargets`(34410) → `MagicTarget` 38786+0x40 → `Actor::GetGhost`(37275) |
+| 패키지 | 52932 | 10376 | `SkyrimDiag_Hang_20261211_020703_271.dmp` | 12721+0x8B → 29619+0x8B → 11737+0x30 |
+
+- 세 덤프 모두 B는 L2를 쥔 프레임(12720+0x6A, 패키지는 12721) 안에서 `LockForRead`를 기다렸다. A는 `12046+0xE8 → 12718+0xDF`에서 `LockForWrite`(L2)를 기다렸다. 실행마다 B는 302~305ms 붙잡은 뒤 진행했고, 약 5초 뒤 감시 스레드가 B·A 모두 `DEADLOCK suspected`를 남겼으며, devbench 메인 스레드 도구도 응답하지 않았다.
+- 해제·패키지의 고리는 정적 분석에서 예측한 그대로다. 시전은 예측보다 앞에서 L1을 잡았다. 적용 이벤트 중계(19655)에 닿기 전에 `MagicTarget`이 대상의 고스트 여부를 확인하면서 잡는다. 새로 적용되는 별칭 주문이 있으면 스크립트 유무와 무관하게 L1을 잡는다는 뜻이다.
+- rc8 헬퍼라 덤프에 별칭 배열 잠금 워드가 없다. B의 L2 보유는 B가 12720·12721 프레임 안에 있다는 점과 로그(`holds at …`)로만 안다. 덤프를 SkyrimDiag 분석기로 돌리지 않았다.
+
+### 수정 모드: 30회 교착 0
+
+| 경로 | 시행 | 교착 | A가 12046 안에 있던 시간 | 결과 |
+|---|---|---|---|---|
+| 해제 | 10 | 0 | 0ms | 매번 능력이 있다가 없어졌고 `OnEffectFinish` 1건 |
+| 시전 | 10 | 0 | 0ms | 매번 능력이 없다가 생겼고 `OnEffectStart` 1건 |
+| 패키지 | 10 | 0 | 301~303ms | 매번 `ALDF_PathPackage`(FEFE280B) 반환 |
+| 이벤트 중계(기존 `run_trials.py`) | 5 | 0 | | 매번 `ALDF_EventCount` 1 증가 |
+
+- 설치 로그에 네 지점 `Patched ID …` 줄이 모두 남았다. 실제 게임 메모리에서 바이트 검증이 통과했다는 뜻이다.
+- 해제·시전에서 A가 막히지 않은 것은 멈춤 지점이 visitor 호출이고, 수정은 visitor를 L2 없이 부르기 때문이다. 패키지는 L2를 쥔 직후 멈추므로 A가 그동안(300ms) 막혔다가 B가 복사를 끝내고 L2를 풀자 진행했다.
+- 매번 두 스레드가 만났고(`met`), A의 추가·제거와 B의 엔진 호출이 모두 돌아왔으며, 게임은 계속 응답했다.
+
 ## 배포판 확인 (측정)
 
-배포용 DLL(`build.cmd`, 시험 장치 없음)과 `EnableFix=true`, 시험 플러그인 없이 같은 세이브를 불러왔다.
+배포용 DLL(`build.cmd`, 시험 장치 없음)과 `EnableFix=true`로 같은 세이브를 불러왔다.
 
-- SKSE가 정상 로드했다(`loaded correctly`). 플러그인 로그는 `My Games\Skyrim Special Edition\SKSE\AliasLockDeadlockFix.log`에 `Runtime 1.6.1170.0`, `EnableFix=true`, `Patched ID 12050+0x86 …` 세 줄을 남겼다. 바이트 검증이 통과했다는 뜻이다.
-- 불러온 뒤 30초 동안 1,604프레임(약 53fps)이 진행됐다. Papyrus로 주문을 시전해도 정상이었다.
-- 배포 DLL 파일에는 시험 장치 문자열(`[test]`, `DEADLOCK suspected`)과 빌드 PC 경로가 없다.
+- 첫 수정(12050만): SKSE가 정상 로드했다(`loaded correctly`). 플러그인 로그는 `Runtime 1.6.1170.0`, `EnableFix=true`, `Patched ID 12050+0x86 …` 세 줄을 남겼다. 불러온 뒤 30초 동안 1,604프레임(약 53fps)이 진행됐다. Papyrus로 주문을 시전해도 정상이었다. 시험 플러그인 없이 돌렸다.
+- 네 지점 수정(02:13): 플러그인 로그에 `Patched ID 12050+0x86`, `38753+0x13D`, `38754+0x154`, `12057+0x23` 네 줄이 남았다([`results/paths-fixed/release-plugin.log`](../results/paths-fixed/release-plugin.log)). 불러온 뒤 30초 동안 1,614프레임(약 54fps)이 진행됐다. 시험 플러그인은 켜 둔 채였다.
+- 배포 DLL 파일에는 시험 장치 문자열(`[test`, `test-path`, `DEADLOCK suspected`, `PathArm`)과 빌드 PC 경로가 없다.
 
 ## 이 시험이 증명하지 않는 것
 
 - A쪽은 자연 경로(IO 작업 스레드의 퀘스트 별칭 채우기)가 아니라 시험 스레드가 12046을 직접 불렀다. 퀘스트 시작과 주문 시전은 둘 다 메인 스레드의 프레임에서 출발해, 한쪽을 붙잡으면 다른 쪽이 출발하지 못했다(design.md 5절). 고리의 모양과 잠금 함수는 덤프와 같지만, 자연 경로에서 수정이 듣는다는 것은 추론이다. 근거는 수정이 B쪽(12050의 12720 호출)만 바꿔 L2 → L1 순서를 없애고, A쪽이 어떤 경로로 12046·12047에 들어오든 그 순서와 무관하다는 점이다.
-- 38753·38754(별칭 주문 시전·해제)와 12721(별칭 AI 패키지 검사)의 같은 종류 순서 역전은 이 수정이 다루지 않는다.
+- 나머지 세 경로의 B도 자연 경로(3D 로드, 비활성화·이동, AI 패키지 평가)가 아니라 시험 스레드가 38753·38754·12057을 플레이어에 대해 직접 부른 것이다. 패치한 지점은 그 함수 안에 있으므로 실제 지점을 지난다. 다만 자연 경로에서 같은 겹침이 일어나는 빈도는 재지 않았다.
+- 12722~12725(별칭 덮어쓰기 패키지 목록)와 12728(세이브 로드)의 같은 종류 순서는 이 수정이 다루지 않는다(design.md 6절).
 
 ## 시험 중 생긴 덤프
 
 - `SkyrimDiag_Hang_20261211_000648_483.dmp`, `SkyrimDiag_Hang_20261211_000727_200.dmp`: 재현 장치를 다듬던 중 B 또는 A를 15초 붙잡아 메인 스레드가 10초 넘게 멈춘 것이다. 교착이 아니다(플러그인 로그에서 두 스레드 모두 15초 뒤 진행). 재발 통계에서 빼야 한다.
 - 바닐라 실행 1~4의 덤프는 의도한 교착이다.
 - vtable 장치 바닐라 실행 1~3의 덤프(`SkyrimDiag_Hang_20261211_011515_112.dmp`, `…_012209_357.dmp`, `…_012735_931.dmp`)도 의도한 교착이다. 재발 통계에서 빼야 한다.
+- 나머지 세 경로 바닐라 실행의 덤프(`SkyrimDiag_Hang_20261211_015859_267.dmp`, `…_020312_466.dmp`, `…_020703_271.dmp`)도 의도한 교착이다. 재발 통계에서 빼야 한다.
