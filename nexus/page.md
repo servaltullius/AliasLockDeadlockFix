@@ -114,10 +114,10 @@ License: GPL-3.0-or-later. The plugin links CommonLibSSE-NG (GPL-3.0-or-later wi
 
 [size=4][b]AI disclosure[/b][/size]
 
-This plugin was developed with AI assistance: the code, the in-game test harness and this page were written with AI tools. The fix, its tests and the test data were reviewed and run by the author; the full source, design notes and raw test data are on GitHub.
+The plugin code, unit tests, in-game test harness, documentation, this page text and the banner were written by AI coding agents (Anthropic Claude, with OpenAI and Google models for parts of the code, review and research), directed and checked by the author. The AI also traced the freeze in the author's crash dumps and ran the in-game tests on the author's PC. The full source, design notes and raw test data are public on GitHub.
 
 [size=3][b]한국어 요약[/b][/size]
-퀘스트가 별칭을 채우는 작업과, 같은 대상(대개 플레이어)의 별칭 이벤트 중계·별칭 주문 시전/해제·별칭 AI 패키지 검사가 겹치면 두 스레드가 서로의 잠금을 기다려 게임이 영구히 멈추는 바닐라 엔진 버그를 고칩니다. ESP가 없어 아무 때나 넣고 뺄 수 있습니다. SE 1.5.97, AE 1.6.1170, AE 1.7.104에서 시험했고, 그 밖의 AE 1.6.x는 코드가 맞을 때만 패치합니다. AI 도구의 도움으로 만들었고, 소스와 시험 원자료는 GitHub에 있습니다.
+퀘스트가 별칭을 채우는 작업과, 같은 대상(대개 플레이어)의 별칭 이벤트 중계·별칭 주문 시전/해제·별칭 AI 패키지 검사가 겹치면 두 스레드가 서로의 잠금을 기다려 게임이 영구히 멈추는 바닐라 엔진 버그를 고칩니다. ESP가 없어 아무 때나 넣고 뺄 수 있습니다. SE 1.5.97, AE 1.6.1170, AE 1.7.104에서 시험했고, 그 밖의 AE 1.6.x는 코드가 맞을 때만 패치합니다. 코드와 시험 장치, 문서, 이 페이지와 배너는 AI 코딩 에이전트가 만들었고 작성자가 지휘하고 확인했습니다. 소스와 시험 원자료는 GitHub에 있습니다.
 ```
 
 ## 파일 설명 (업로드할 때 Main file 설명 칸)
@@ -138,5 +138,5 @@ GPL-3.0-or-later라서 다른 사람도 GPL 조건(소스 공개, 같은 라이�
 
 ## 올리기 전에 정한 것과 남은 것
 
-- AI 사용 표기: 표기한다(사용자 결정, 2026-12-11). 본문의 "AI disclosure" 절과 한국어 요약 끝 문장이 그것이다. 넥서스에 AI 생성 콘텐츠 태그가 있으면 함께 단다.
+- AI 사용 표기: 표기한다(사용자 결정, 2026-12-11). 넥서스의 "Generative AI usage" 칸은 Mod Content와 Media 모두 AI-Generated로 두고, "Describe how AI was used" 칸에는 본문 "AI disclosure" 절과 같은 문단을 넣는다. 한국어 요약 끝 문장도 같은 내용이다.
 - 남은 것: "Is my freeze this one?" 절에 덤프 분석 도구 이름을 넣을지. SkyrimDiag가 넥서스에 공개돼 있다면 그 페이지 링크를 넣는 편이 사용자에게 가장 쉽다.
