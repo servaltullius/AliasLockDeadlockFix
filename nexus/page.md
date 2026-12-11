@@ -17,7 +17,7 @@ SKSE plugin that removes a vanilla engine deadlock (a permanent freeze) between 
 ## 분류와 태그 제안
 
 - 카테고리: Bug Fixes
-- 태그: SKSE Plugin, Bug Fixes, Stability (넥서스에 있는 태그 이름으로 고른다)
+- 태그: SKSE Plugin, Bug Fixes, Stability, AI-Generated Content (넥서스에 있는 태그 이름으로 고른다)
 
 ## 본문 (Description 칸, BBCode)
 
@@ -107,8 +107,12 @@ License: GPL-3.0-or-later. The plugin links CommonLibSSE-NG (GPL-3.0-or-later wi
 [*]SKSE team
 [/list]
 
+[size=4][b]AI disclosure[/b][/size]
+
+This plugin was developed with AI assistance: the code, the in-game test harness and this page were written with AI tools. The fix, its tests and the test data were reviewed and run by the author; the full source, design notes and raw test data are on GitHub.
+
 [size=3][b]한국어 요약[/b][/size]
-퀘스트가 별칭을 채우는 작업과, 같은 대상(대개 플레이어)의 별칭 이벤트 중계·별칭 주문 시전/해제·별칭 AI 패키지 검사가 겹치면 두 스레드가 서로의 잠금을 기다려 게임이 영구히 멈추는 바닐라 엔진 버그를 고칩니다. ESP가 없어 아무 때나 넣고 뺄 수 있습니다. SE 1.5.97, AE 1.6.1170, AE 1.7.104에서 시험했고, 그 밖의 AE 1.6.x는 코드가 맞을 때만 패치합니다. 자세한 내용은 GitHub을 보세요.
+퀘스트가 별칭을 채우는 작업과, 같은 대상(대개 플레이어)의 별칭 이벤트 중계·별칭 주문 시전/해제·별칭 AI 패키지 검사가 겹치면 두 스레드가 서로의 잠금을 기다려 게임이 영구히 멈추는 바닐라 엔진 버그를 고칩니다. ESP가 없어 아무 때나 넣고 뺄 수 있습니다. SE 1.5.97, AE 1.6.1170, AE 1.7.104에서 시험했고, 그 밖의 AE 1.6.x는 코드가 맞을 때만 패치합니다. AI 도구의 도움으로 만들었고, 소스와 시험 원자료는 GitHub에 있습니다.
 ```
 
 ## 파일 설명 (업로드할 때 Main file 설명 칸)
@@ -127,13 +131,7 @@ GPL-3.0-or-later라서 다른 사람도 GPL 조건(소스 공개, 같은 라이�
 - Asset use permission: GPL-3.0-or-later 조건으로 허용
 - Asset use permission in mods/files that are being sold: 넥서스 규칙상 유료 배포 여부와 별개로 정한다(사용자 결정)
 
-## 올리기 전에 사용자가 정할 것
+## 올리기 전에 정한 것과 남은 것
 
-- AI 사용 표기: 코드와 시험 장치는 AI(Claude, GPT 계열 워커, Gemini 검토)의 도움으로 만들었다. 넥서스의 현재 규칙에서 코드에도 표기나 "AI-Generated Content" 태그가 필요한지 확인하고, 표기한다면 본문 끝에 다음 문장을 더한다:
-
-```bbcode
-This plugin was developed with AI assistance. The fix, its tests and the test data were reviewed and run by the author; see the GitHub repository.
-```
-
-- "Is my freeze this one?" 절에 쓴 덤프 분석 도구 이름을 넣을지: SkyrimDiag가 넥서스에 공개돼 있다면 그 페이지 링크를 넣는 편이 사용자에게 가장 쉽다.
-```
+- AI 사용 표기: 표기한다(사용자 결정, 2026-12-11). 본문의 "AI disclosure" 절과 한국어 요약 끝 문장이 그것이다. 넥서스에 AI 생성 콘텐츠 태그가 있으면 함께 단다.
+- 남은 것: "Is my freeze this one?" 절에 덤프 분석 도구 이름을 넣을지. SkyrimDiag가 넥서스에 공개돼 있다면 그 페이지 링크를 넣는 편이 사용자에게 가장 쉽다.
