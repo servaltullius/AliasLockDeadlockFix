@@ -1,0 +1,4 @@
+trial	kind	t0	effect_before	met	b_returned	a_returned	a_removed	a_blocked_ms	deadlock_logged	effect_after	start_delta	finish_delta	package	ms_to_b_return	main_thread_ok	hung	ok
+1	dispel	16:49:40	True	True	False	False	False	None	True	None	None	None	None	5524	False	True	True
+1	cast	16:50:57	False	True	False	False	False	None	True	None	None	None	None	5529	False	True	True
+1	package	17:54:57	True	True	False	False	False	None	True	None	None	None	None	5530	False	True	True

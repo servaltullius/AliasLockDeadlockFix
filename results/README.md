@@ -65,12 +65,13 @@
 
 ## v1.1-runtimes/ — 1.1.0의 런타임별 시험 (2026-12-11 12:03~12:44)
 
-폴더 하나가 런타임 하나다(`ae1.6.1170/`, `ae1.7.104/`, `se1.5.97/`). 열의 뜻은 위와 같다.
+폴더 하나가 런타임 하나다(`ae1.6.1170/`, `ae1.7.104/`, `se1.5.97/`, 그리고 같은 날 16:08~17:58에 시험한 `ae1.6.640/`). 열의 뜻은 위와 같다.
 
 - `vanilla-relay.tsv`, `vanilla-paths.tsv`, `vanilla-<경로>.plugin.log`: 바닐라 모드, 경로마다 한 번 실행에 1회. 1.6.1170 폴더에는 없다(기존 시험으로 대신함).
 - `fixed-relay.tsv`, `fixed-paths.tsv`, `fixed.plugin.log`: 수정 모드 한 실행에서 이벤트 중계 10회, 이어서 해제·시전·패키지 5라운드 15회.
 - `release.plugin.log`: 배포용 DLL로 띄운 실행의 플러그인 로그(네 지점 패치).
 - `se1.5.97/vanilla-package-attempt1-stalled-before-trial.plugin.log`: 패키지 시행을 켜기 전에 메인 스레드가 멈춘 실행의 로그. 시행 기록이 없다. 같은 일이 한 번 더 있었고 그 로그는 다음 실행이 덮어썼다.
+- `ae1.6.640/paused-before-trial/`: 시행을 켜기 전에 게임 창이 포커스를 잃어 게임이 일시 정지한 실행 6개의 로그(번호는 실행 순서). 시행 기록이 없다. 원인 확인은 [docs/test-results.md](../docs/test-results.md)의 1.6.640 절에 있다.
 
 ## harness-iterations/ — 재현 장치를 다듬던 단계 (최종 결과에 넣지 않음)
 

@@ -12,10 +12,10 @@ Quest Alias Freeze Fix - SKSE
 
 ## 요약 (Short description 칸)
 
-목록에서는 요약이 약 240자에서 잘리므로 240자 안에 끝낸다(아래는 231자).
+목록에서는 요약이 약 240자에서 잘리므로 240자 안에 끝낸다(아래는 233자).
 
 ```text
-Fixes one specific vanilla engine deadlock (permanent freeze, not CTD) when a quest fills an alias while alias events, spells, or AI packages run on the same reference. No ESP. Tested on SE 1.5.97, AE 1.6.1170, and 1.7.104 (no VR).
+Fixes one specific vanilla engine deadlock (permanent freeze, not CTD) when a quest fills an alias while alias events, spells, or AI packages run on the same reference. No ESP. Tested on SE 1.5.97, AE 1.6.640/1.6.1170/1.7.104, no VR.
 ```
 
 ## 분류와 태그
@@ -62,12 +62,13 @@ In game, two threads were made to overlap in exactly the order seen in the freez
 [*][b]AE 1.7.104[/b]: without the fix all four paths froze (4 of 4). With the fix: 25 of 25 trials, no freeze.
 [*][b]SE 1.5.97[/b]: without the fix 4 of 4 froze. With the fix: 25 of 25, no freeze.
 [*][b]AE 1.6.1170[/b]: without the fix 16 of 16 froze. With the fix: 141 trials across releases, no freeze.
+[*][b]AE 1.6.640[/b]: without the fix 4 of 4 froze. With the fix: 25 of 25, no freeze.
 [/list]
 With the fix, alias scripts still received every event exactly once, alias spells were still applied and removed, and the package lookup still picked the same package.
 
-[b]Not tested:[/b] AE 1.6.640, 1.6.1179 (GOG) and other 1.6.x builds. The plugin verifies the code first and only patches if it matches; otherwise it changes nothing.
+[b]Not tested:[/b] AE 1.6.1179 (GOG) and other 1.6.x builds. The plugin verifies the code first and only patches if it matches; otherwise it changes nothing.
 
-Full test records and raw data: [url=https://github.com/servaltullius/AliasLockDeadlockFix/blob/v1.1.0/docs/test-results.md]test results[/url].
+Full test records and raw data: [url=https://github.com/servaltullius/AliasLockDeadlockFix/blob/master/docs/test-results.md]test results[/url].
 
 [size=4][b]Requirements[/b][/size]
 [list]
@@ -118,7 +119,7 @@ License: GPL-3.0-or-later. The plugin links CommonLibSSE-NG (GPL-3.0-or-later wi
 The plugin code, unit tests, in-game test harness, documentation, this page text and the banner were written by AI coding agents (Anthropic Claude, with OpenAI and Google models for parts of the code, review and research), directed and checked by the author. The AI also traced the freeze in the author's crash dumps and ran the in-game tests on the author's PC. The full source, design notes and raw test data are public on GitHub.
 
 [size=3][b]한국어 요약[/b][/size]
-퀘스트가 별칭을 채우는 작업과, 같은 대상(대개 플레이어)의 별칭 이벤트 중계·별칭 주문 시전/해제·별칭 AI 패키지 검사가 겹치면 두 스레드가 서로의 잠금을 기다려 게임이 영구히 멈추는 바닐라 엔진 버그를 고칩니다. ESP가 없어 아무 때나 넣고 뺄 수 있습니다. SE 1.5.97, AE 1.6.1170, AE 1.7.104에서 시험했고, 그 밖의 AE 1.6.x는 코드가 맞을 때만 패치합니다. 코드와 시험 장치, 문서, 이 페이지와 배너는 AI 코딩 에이전트가 만들었고 작성자가 지휘하고 확인했습니다. 소스와 시험 원자료는 GitHub에 있습니다.
+퀘스트가 별칭을 채우는 작업과, 같은 대상(대개 플레이어)의 별칭 이벤트 중계·별칭 주문 시전/해제·별칭 AI 패키지 검사가 겹치면 두 스레드가 서로의 잠금을 기다려 게임이 영구히 멈추는 바닐라 엔진 버그를 고칩니다. ESP가 없어 아무 때나 넣고 뺄 수 있습니다. SE 1.5.97, AE 1.6.640, AE 1.6.1170, AE 1.7.104에서 시험했고, 그 밖의 AE 1.6.x는 코드가 맞을 때만 패치합니다. 코드와 시험 장치, 문서, 이 페이지와 배너는 AI 코딩 에이전트가 만들었고 작성자가 지휘하고 확인했습니다. 소스와 시험 원자료는 GitHub에 있습니다.
 ```
 
 ## 파일 설명 (업로드할 때 Main file 설명 칸)
@@ -138,7 +139,7 @@ AliasLockDeadlockFix 1.1.0 for SE 1.5.97, AE 1.6.x and AE 1.7.104 (one DLL). Sam
 | Skyrim Script Extender (SKSE64) | Steam version | 2.0.20 | Latest |
 | Address Library for SKSE Plugins | Address Library All in One (1.7.104.0) v13 | 13 | Latest |
 
-- SKSE 최소 버전은 시험에 쓴 가장 낮은 판이다. 시험 설치본의 SKSE는 SE 1.5.97이 2.0.20, AE 1.6.1170이 2.2.8(그전 2.2.6), AE 1.7.104가 2.3.1이다. 최소를 2.3.1로 두면 SE와 1.6 사용자에게 자기 게임에서 돌지 않는 SKSE를 안내하게 된다.
+- SKSE 최소 버전은 시험에 쓴 가장 낮은 판이다. 시험 설치본의 SKSE는 SE 1.5.97이 2.0.20, AE 1.6.640이 2.2.3, AE 1.6.1170이 2.2.8(그전 2.2.6), AE 1.7.104가 2.3.1이다. 최소를 2.3.1로 두면 SE와 1.6 사용자에게 자기 게임에서 돌지 않는 SKSE를 안내하게 된다.
 - GOG판 SKSE는 대안 파일로 넣지 않았다. GOG판 게임(1.6.1179)은 시험하지 않았다.
 - Address Library v13 한 파일에 1.5.97, 1.6.640, 1.6.1170, 1.7.104 데이터가 모두 들어 있다. 시험 설치본의 1.5.97, 1.7.104 파일과 MD5가 같다. v12에는 1.7.104 데이터가 없다.
 
