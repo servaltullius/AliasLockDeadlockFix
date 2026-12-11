@@ -18,10 +18,11 @@ Quest Alias Freeze Fix - SKSE
 Fixes one specific vanilla engine deadlock (permanent freeze, not CTD) when a quest fills an alias while alias events, spells, or AI packages run on the same reference. No ESP. Tested on SE 1.5.97, AE 1.6.1170, and 1.7.104 (no VR).
 ```
 
-## 분류와 태그 제안
+## 분류와 태그
 
 - 카테고리: Bug Fixes
-- 태그: SKSE Plugin, Bug Fixes, Stability, AI-Generated Content (넥서스에 있는 태그 이름으로 고른다)
+- 태그: Skyrim Script Extender (SKSE), Bug Fixes, AI-Generated Content, AI Media (2026-12-11 공개 페이지에서 확인)
+- Generative AI usage: Mod Content와 Media 모두 AI-Generated. "Describe how AI was used" 칸에는 본문 "AI disclosure" 절의 문단을 그대로 넣었다.
 
 ## 본문 (Description 칸, BBCode)
 
@@ -128,15 +129,55 @@ AliasLockDeadlockFix 1.1.0 for SE 1.5.97, AE 1.6.x and AE 1.7.104 (one DLL). Sam
 
 업로드할 파일은 GitHub 릴리스 v1.1.0의 `AliasLockDeadlockFix-1.1.0.zip`과 같은 파일이다.
 
-## 권한 칸 제안
+## 파일 요구 사항 (파일의 "Set file requirements" 창)
 
-GPL-3.0-or-later라서 다른 사람도 GPL 조건(소스 공개, 같은 라이선스)으로 다시 배포할 수 있다. 넥서스 권한 칸은 이와 어긋나지 않게 둔다.
+넥서스의 새 방식은 요구 사항을 모드 페이지가 아니라 파일에 붙인다. 이 값은 공개 API(GraphQL `mod.modRequirements`는 예전 모드 단위 목록)와 로그인하지 않은 페이지의 Requirements 칸에 나오지 않으므로, 로그인한 화면에서만 확인할 수 있다.
 
-- Upload permission / Modification permission / Conversion permission: GPL-3.0-or-later 조건으로 허용
-- Asset use permission: GPL-3.0-or-later 조건으로 허용
-- Asset use permission in mods/files that are being sold: 넥서스 규칙상 유료 배포 여부와 별개로 정한다(사용자 결정)
+| 요구 | File name | Min. version | Max. version |
+|---|---|---|---|
+| Skyrim Script Extender (SKSE64) | Steam version | 2.0.20 | Latest |
+| Address Library for SKSE Plugins | Address Library All in One (1.7.104.0) v13 | 13 | Latest |
 
-## 올리기 전에 정한 것과 남은 것
+- SKSE 최소 버전은 시험에 쓴 가장 낮은 판이다. 시험 설치본의 SKSE는 SE 1.5.97이 2.0.20, AE 1.6.1170이 2.2.8(그전 2.2.6), AE 1.7.104가 2.3.1이다. 최소를 2.3.1로 두면 SE와 1.6 사용자에게 자기 게임에서 돌지 않는 SKSE를 안내하게 된다.
+- GOG판 SKSE는 대안 파일로 넣지 않았다. GOG판 게임(1.6.1179)은 시험하지 않았다.
+- Address Library v13 한 파일에 1.5.97, 1.6.640, 1.6.1170, 1.7.104 데이터가 모두 들어 있다. 시험 설치본의 1.5.97, 1.7.104 파일과 MD5가 같다. v12에는 1.7.104 데이터가 없다.
 
-- AI 사용 표기: 표기한다(사용자 결정, 2026-12-11). 넥서스의 "Generative AI usage" 칸은 Mod Content와 Media 모두 AI-Generated로 두고, "Describe how AI was used" 칸에는 본문 "AI disclosure" 절과 같은 문단을 넣는다. 한국어 요약 끝 문장도 같은 내용이다.
+## 권한 칸 (Permissions)
+
+GPL-3.0-or-later라서 다른 사람도 GPL 조건(소스 공개, 같은 라이선스)으로 다시 배포할 수 있다. 넥서스의 기본 권한 묶음(재업로드 금지, 수익화 금지 등)은 이와 맞지 않고, "Pick your own"은 허용·문의·금지만 골라 "같은 라이선스로 소스 공개" 조건을 담지 못한다. 그래서 아래처럼 넣었다(2026-12-11 공개 페이지에서 확인).
+
+- Third-party content: Yes. 배포 DLL에 다른 사람의 오픈소스 코드가 정적으로 들어 있다(`NOTICE`).
+- 라이선스: "Write your own (custom)"
+
+```text
+This mod is licensed under the GNU General Public License v3.0 or later (GPL-3.0-or-later).
+Source code: https://github.com/servaltullius/AliasLockDeadlockFix
+
+You may re-upload, modify, convert, fork and reuse this mod or its code, including in mods that are sold or earn donation points, as long as you follow the GPL: keep the license and copyright notices, state what you changed, and release the complete source of your version under the same license.
+
+The DLL statically links CommonLibSSE-NG (GPL-3.0-or-later with a modding exception), spdlog and {fmt} (MIT), DirectX Tool Kit (MIT) and Hacker Disassembler Engine 64 (BSD-2-Clause). Their license texts are in SKSE/Plugins/AliasLockDeadlockFix-LICENSE.txt inside the download.
+```
+
+- Credits
+
+```text
+Statically linked open-source code (licenses and notices are in SKSE/Plugins/AliasLockDeadlockFix-LICENSE.txt):
+- CommonLibSSE-NG by alandtse and contributors, based on CommonLibSSE by Ryan-rsm-McKenzie (GPL-3.0-or-later with a modding exception)
+- spdlog by Gabi Melman (MIT)
+- {fmt} by Victor Zverovich and contributors (MIT)
+- DirectX Tool Kit and DirectXMath by Microsoft (MIT)
+- Hacker Disassembler Engine 64 by Vyacheslav Patkov (BSD-2-Clause)
+
+Required, not included:
+- Skyrim Script Extender (SKSE64) by the SKSE team
+- Address Library for SKSE Plugins by meh321
+```
+
+정적 링크 목록이 바뀌면(`NOTICE`가 바뀌면) 라이선스와 Credits 칸도 같이 고친다.
+
+## 게시 상태와 남은 것
+
+- 2026-12-11 공개했다: skyrimspecialedition 모드 202750, MAIN 파일 855049(1.1.0, zip MD5 `3493ecf9250048ff30d95331a7ce6a1d`). 대표 이미지는 `nexus/banner.png`다.
+- 본문과 요약은 API(`PATCH /mods/{id}`)로 넣었다. 줄바꿈만 넣어 보내고, 웹 편집기에서 저장하면 목록 항목마다 `[/*]`가 붙는다(보이는 모양은 같다).
+- AI 사용 표기: 표기한다(사용자 결정, 2026-12-11). 한국어 요약 끝 문장도 본문 "AI disclosure" 절과 같은 내용이다.
 - 남은 것: "Is my freeze this one?" 절에 덤프 분석 도구 이름을 넣을지. SkyrimDiag가 넥서스에 공개돼 있다면 그 페이지 링크를 넣는 편이 사용자에게 가장 쉽다.
