@@ -1,0 +1,163 @@
+<!-- 툴챈 소개 글. 글 편집기가 <style>과 스크립트를 지워도 모양이 남도록 모든 꾸밈을 인라인 스타일로 넣었다. -->
+<div style="max-width:760px;margin:0 auto;background:#14161b;border:1px solid #2c2f36;border-radius:18px;overflow:hidden;color:#e8e6e1;font-family:'Pretendard','Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic',sans-serif;font-size:15px;line-height:1.75;word-break:keep-all;">
+
+  <!-- 머리 -->
+  <div style="padding:36px 32px 30px;background:linear-gradient(135deg,#262a33 0%,#171a20 55%,#0e0f12 100%);border-bottom:1px solid #2c2f36;">
+    <div style="font-size:12px;font-weight:700;letter-spacing:3px;color:#d9b26a;">SKSE PLUGIN · BUG FIX</div>
+    <h1 style="margin:12px 0 4px;padding:0;border:0;font-size:36px;font-weight:800;line-height:1.15;letter-spacing:-0.5px;color:#f3f1ec;">Quest Alias <span style="color:#d9b26a;">Freeze Fix</span></h1>
+    <div style="font-size:13px;color:#8f949e;">DLL·GitHub 이름: AliasLockDeadlockFix</div>
+    <div style="margin:18px 0 22px;font-size:17px;color:#cfcbc3;">퀘스트가 별칭을 채우는 순간 게임이 <b style="color:#f3f1ec;">영원히 멈추는</b> 바닐라 엔진 교착을 고치는 SKSE 플러그인입니다.</div>
+    <div>
+      <span style="display:inline-block;margin:0 6px 8px 0;padding:4px 12px;border:1px solid #d9b26a;border-radius:999px;font-size:13px;color:#f0d9a8;background:#211d14;">ESP 없음</span>
+      <span style="display:inline-block;margin:0 6px 8px 0;padding:4px 12px;border:1px solid #d9b26a;border-radius:999px;font-size:13px;color:#f0d9a8;background:#211d14;">진행 중인 세이브에 넣고 빼도 됨</span>
+    </div>
+    <div>
+      <span style="display:inline-block;margin:0 8px 8px 0;font-size:12px;font-weight:700;color:#8f949e;">시험한 버전</span>
+      <span style="display:inline-block;margin:0 6px 8px 0;padding:4px 12px;border:1px solid #3a3d45;border-radius:999px;font-size:13px;color:#d6d2ca;background:#1b1d22;">SE 1.5.97</span>
+      <span style="display:inline-block;margin:0 6px 8px 0;padding:4px 12px;border:1px solid #3a3d45;border-radius:999px;font-size:13px;color:#d6d2ca;background:#1b1d22;">AE 1.6.640</span>
+      <span style="display:inline-block;margin:0 6px 8px 0;padding:4px 12px;border:1px solid #3a3d45;border-radius:999px;font-size:13px;color:#d6d2ca;background:#1b1d22;">AE 1.6.1170</span>
+      <span style="display:inline-block;margin:0 6px 8px 0;padding:4px 12px;border:1px solid #3a3d45;border-radius:999px;font-size:13px;color:#d6d2ca;background:#1b1d22;">AE 1.7.104</span>
+    </div>
+    <div style="margin-top:20px;">
+      <a href="https://www.nexusmods.com/skyrimspecialedition/mods/202750" style="display:inline-block;margin:0 8px 8px 0;padding:11px 22px;border-radius:10px;background:#d9b26a;color:#16140f;font-weight:800;font-size:15px;text-decoration:none;">넥서스에서 받기</a>
+      <a href="https://github.com/servaltullius/AliasLockDeadlockFix" style="display:inline-block;margin:0 8px 8px 0;padding:10px 21px;border-radius:10px;border:1px solid #4a4e57;color:#e8e6e1;font-weight:700;font-size:15px;text-decoration:none;background:#1b1d22;">GitHub 소스·시험 자료</a>
+    </div>
+  </div>
+
+  <!-- 증상 -->
+  <div style="padding:28px 32px 24px;">
+    <div style="font-size:12px;font-weight:700;letter-spacing:2px;color:#d9b26a;">01 · 증상</div>
+    <h2 style="margin:4px 0 16px;padding:0;border:0;font-size:22px;font-weight:800;line-height:1.4;color:#f3f1ec;">튕기지 않고, 그냥 멈춥니다</h2>
+    <div style="display:flex;flex-wrap:wrap;column-gap:8px;">
+      <div style="flex:1 1 170px;box-sizing:border-box;margin-bottom:8px;padding:16px;background:#1b1d22;border:1px solid #2c2f36;border-radius:12px;">
+          <div aria-hidden="true" style="font-size:22px;line-height:1;color:#d36b5e;">■</div>
+          <div style="margin-top:8px;font-weight:700;color:#f3f1ec;">화면이 굳음</div>
+          <div style="font-size:13px;color:#a9a59d;">CTD가 아니라 멈춤이라 일반 크래시 로그에는 남지 않습니다.</div>
+        </div>
+      <div style="flex:1 1 170px;box-sizing:border-box;margin-bottom:8px;padding:16px;background:#1b1d22;border:1px solid #2c2f36;border-radius:12px;">
+          <div aria-hidden="true" style="font-size:22px;line-height:1;color:#d36b5e;">♪</div>
+          <div style="margin-top:8px;font-weight:700;color:#f3f1ec;">소리는 이어질 수 있음</div>
+          <div style="font-size:13px;color:#a9a59d;">게임은 CPU를 거의 쓰지 않고 그대로 서 있습니다.</div>
+        </div>
+      <div style="flex:1 1 170px;box-sizing:border-box;margin-bottom:8px;padding:16px;background:#1b1d22;border:1px solid #2c2f36;border-radius:12px;">
+          <div aria-hidden="true" style="font-size:22px;line-height:1;color:#d36b5e;">✕</div>
+          <div style="margin-top:8px;font-weight:700;color:#f3f1ec;">강제 종료뿐</div>
+          <div style="font-size:13px;color:#a9a59d;">기다려도 풀리지 않습니다. 작업 관리자로 꺼야 합니다.</div>
+        </div>
+    </div>
+  </div>
+
+  <!-- 원인 -->
+  <div style="padding:26px 32px;border-top:1px solid #23262d;">
+    <div style="font-size:12px;font-weight:700;letter-spacing:2px;color:#d9b26a;">02 · 원인</div>
+    <h2 style="margin:4px 0 12px;padding:0;border:0;font-size:22px;font-weight:800;line-height:1.4;color:#f3f1ec;">두 작업이 서로의 잠금을 기다립니다</h2>
+    <div style="color:#cfcbc3;">같은 대상(대개 플레이어)에 대해 두 작업이 동시에 돌 때 생깁니다. 각자 잠금 하나를 쥔 채 상대가 쥔 잠금을 기다리니, 둘 다 영원히 진행하지 못합니다.</div>
+    <table style="width:100%;margin-top:16px;border-collapse:separate;border-spacing:0;">
+      <tr>
+        <td style="width:46%;vertical-align:top;padding:16px 18px;background:#1b1d22;border:1px solid #3a3d45;border-radius:12px;">
+          <div style="font-size:12px;color:#8f949e;font-weight:700;">작업 A</div>
+          <div style="font-weight:800;color:#f3f1ec;">퀘스트가 별칭을 채우거나 비움</div>
+          <div style="margin-top:10px;font-size:14px;color:#cfcbc3;"><span style="color:#8f949e;">① 쥠</span> &nbsp;추가 데이터 잠금</div>
+          <div style="font-size:14px;color:#f2c9c2;"><span style="color:#d36b5e;">② 기다림</span> &nbsp;별칭 목록 잠금</div>
+        </td>
+        <td aria-hidden="true" style="width:8%;text-align:center;vertical-align:middle;font-size:22px;color:#d36b5e;font-weight:800;">⇄</td>
+        <td style="width:46%;vertical-align:top;padding:16px 18px;background:#1b1d22;border:1px solid #3a3d45;border-radius:12px;">
+          <div style="font-size:12px;color:#8f949e;font-weight:700;">작업 B</div>
+          <div style="font-weight:800;color:#f3f1ec;">별칭 이벤트·주문·AI 패키지</div>
+          <div style="margin-top:10px;font-size:14px;color:#cfcbc3;"><span style="color:#8f949e;">① 쥠</span> &nbsp;별칭 목록 잠금</div>
+          <div style="font-size:14px;color:#f2c9c2;"><span style="color:#d36b5e;">② 기다림</span> &nbsp;추가 데이터 잠금</div>
+        </td>
+      </tr>
+    </table>
+    <div style="margin-top:10px;font-size:13px;color:#a9a59d;">작업 B는 네 가지입니다. 마법 효과 이벤트(<code style="color:#e8d3a8;">OnMagicEffectApply</code> 등)를 별칭 스크립트에 보낼 때, 3D를 불러오며 별칭 주문을 걸 때, 비활성화·이동으로 별칭 주문을 풀 때, 별칭 AI 패키지를 찾을 때입니다.</div>
+    <div style="margin-top:16px;padding:14px 18px;background:#1f1a14;border-left:3px solid #d9b26a;border-radius:0 10px 10px 0;font-size:14px;color:#e6dcc8;">특정 모드 탓이 아닌 엔진 결함입니다. 별칭이 많을수록 잠금을 쥔 채 처리하는 일이 늘어나 더 잘 걸릴 것으로 봅니다(추론). 작성자의 게임에서는 플레이어에게 별칭이 543개 붙어 있었고, 6주 동안 덤프로 남은 멈춤 22번 중 2번이 이 교착으로 확인됐습니다(2번은 판별 불가).</div>
+  </div>
+
+  <!-- 수정 방법 -->
+  <div style="padding:26px 32px;border-top:1px solid #23262d;">
+    <div style="font-size:12px;font-weight:700;letter-spacing:2px;color:#d9b26a;">03 · 수정</div>
+    <h2 style="margin:4px 0 14px;padding:0;border:0;font-size:22px;font-weight:800;line-height:1.4;color:#f3f1ec;">잠금 안에서는 목록만 복사합니다</h2>
+    <table style="width:100%;border-collapse:separate;border-spacing:0;">
+      <tr>
+        <td style="width:30%;text-align:center;padding:14px 8px;background:#1b1d22;border:1px solid #3a3d45;border-radius:12px;font-weight:700;font-size:14px;color:#e8e6e1;">별칭 목록 복사</td>
+        <td aria-hidden="true" style="width:5%;text-align:center;color:#7fb77e;font-size:20px;font-weight:800;">→</td>
+        <td style="width:30%;text-align:center;padding:14px 8px;background:#1b1d22;border:1px solid #3a3d45;border-radius:12px;font-weight:700;font-size:14px;color:#e8e6e1;">잠금 해제</td>
+        <td aria-hidden="true" style="width:5%;text-align:center;color:#7fb77e;font-size:20px;font-weight:800;">→</td>
+        <td style="width:30%;text-align:center;padding:14px 8px;background:#18221a;border:1px solid #7fb77e;border-radius:12px;font-weight:700;font-size:14px;color:#d8ecd6;">이벤트·주문·패키지 처리</td>
+      </tr>
+    </table>
+    <div style="margin-top:16px;font-size:14px;color:#cfcbc3;">
+      <div style="margin-bottom:6px;"><span aria-hidden="true" style="color:#7fb77e;font-weight:800;">✓</span>&nbsp; 엔진 호출 <b style="color:#f3f1ec;">네 곳</b>만 바꿉니다. 별칭을 넣고 빼는 엔진 코드는 그대로입니다.</div>
+      <div style="margin-bottom:6px;"><span aria-hidden="true" style="color:#7fb77e;font-weight:800;">✓</span>&nbsp; 이벤트·주문·패키지 검사는 잠금을 잡은 순간의 별칭 목록에 대해, 같은 순서로 일어납니다.</div>
+      <div><span aria-hidden="true" style="color:#7fb77e;font-weight:800;">✓</span>&nbsp; 패치 전에 호출 지점과 대상 함수의 코드를 검사합니다. 코드가 예상과 다르면(다른 빌드이거나 다른 모드가 먼저 바꿨으면) 그 자리는 건드리지 않고 로그만 남깁니다.</div>
+    </div>
+  </div>
+
+  <!-- 시험 -->
+  <div style="padding:26px 32px;border-top:1px solid #23262d;">
+    <div style="font-size:12px;font-weight:700;letter-spacing:2px;color:#d9b26a;">04 · 시험</div>
+    <h2 style="margin:4px 0 8px;padding:0;border:0;font-size:22px;font-weight:800;line-height:1.4;color:#f3f1ec;">유도 시험에서 수정 전엔 매번, 수정 후엔 한 번도 멈추지 않았습니다</h2>
+    <div style="margin-bottom:14px;font-size:14px;color:#a9a59d;">게임 안에서 두 작업을 멈춤 덤프와 같은 순서로 일부러 겹치게 한 시험입니다. 평소 플레이에서 멈춤이 얼마나 줄어드는지는 재지 않았습니다.</div>
+    <table style="width:100%;border-collapse:collapse;font-size:14px;border:1px solid #2c2f36;border-radius:12px;overflow:hidden;">
+      <tr style="background:#1f2228;">
+        <th scope="col" style="padding:10px 12px;text-align:left;font-weight:700;color:#b9b5ad;border-bottom:1px solid #2c2f36;">런타임</th>
+        <th scope="col" style="padding:10px 12px;text-align:left;font-weight:700;color:#b9b5ad;border-bottom:1px solid #2c2f36;">수정 전</th>
+        <th scope="col" style="padding:10px 12px;text-align:left;font-weight:700;color:#b9b5ad;border-bottom:1px solid #2c2f36;">수정 후</th>
+      </tr>
+      <tr style="background:#17191e;">
+        <td style="padding:10px 12px;font-weight:700;color:#f3f1ec;border-bottom:1px solid #23262d;">AE 1.6.1170</td>
+        <td style="padding:10px 12px;color:#f2c9c2;border-bottom:1px solid #23262d;">16번 중 <b style="color:#d36b5e;">16번 멈춤</b></td>
+        <td style="padding:10px 12px;color:#d8ecd6;border-bottom:1px solid #23262d;">141번 중 <b style="color:#7fb77e;">0번 멈춤</b></td>
+      </tr>
+      <tr style="background:#1b1d22;">
+        <td style="padding:10px 12px;font-weight:700;color:#f3f1ec;border-bottom:1px solid #23262d;">AE 1.7.104</td>
+        <td style="padding:10px 12px;color:#f2c9c2;border-bottom:1px solid #23262d;">4번 중 <b style="color:#d36b5e;">4번 멈춤</b></td>
+        <td style="padding:10px 12px;color:#d8ecd6;border-bottom:1px solid #23262d;">25번 중 <b style="color:#7fb77e;">0번 멈춤</b></td>
+      </tr>
+      <tr style="background:#17191e;">
+        <td style="padding:10px 12px;font-weight:700;color:#f3f1ec;border-bottom:1px solid #23262d;">AE 1.6.640</td>
+        <td style="padding:10px 12px;color:#f2c9c2;border-bottom:1px solid #23262d;">4번 중 <b style="color:#d36b5e;">4번 멈춤</b></td>
+        <td style="padding:10px 12px;color:#d8ecd6;border-bottom:1px solid #23262d;">25번 중 <b style="color:#7fb77e;">0번 멈춤</b></td>
+      </tr>
+      <tr style="background:#1b1d22;">
+        <td style="padding:10px 12px;font-weight:700;color:#f3f1ec;">SE 1.5.97</td>
+        <td style="padding:10px 12px;color:#f2c9c2;">4번 중 <b style="color:#d36b5e;">4번 멈춤</b></td>
+        <td style="padding:10px 12px;color:#d8ecd6;">25번 중 <b style="color:#7fb77e;">0번 멈춤</b></td>
+      </tr>
+    </table>
+    <div style="margin-top:12px;font-size:13px;color:#a9a59d;">수정 후에도 별칭 스크립트는 이벤트를 매번 정확히 1건 받았고, 별칭 주문은 걸리고 풀렸으며, 패키지 검사는 매번 시험용 패키지를 골랐습니다. AE 1.6.1170의 141번은 여러 시험용 빌드를 합친 수입니다. <a href="https://github.com/servaltullius/AliasLockDeadlockFix/blob/master/docs/test-results.md" style="color:#d9b26a;">시험 기록 전체 보기(GitHub)</a></div>
+  </div>
+
+  <!-- 설치 -->
+  <div style="padding:26px 32px;border-top:1px solid #23262d;">
+    <div style="font-size:12px;font-weight:700;letter-spacing:2px;color:#d9b26a;">05 · 설치</div>
+    <h2 style="margin:4px 0 14px;padding:0;border:0;font-size:22px;font-weight:800;line-height:1.4;color:#f3f1ec;">모드 관리자로 설치합니다</h2>
+    <div style="font-size:14px;">
+      <div style="margin-bottom:14px;color:#cfcbc3;">게임을 끈 상태에서 설치하거나 설정을 바꾸고, SKSE로 실행하세요. ESP가 없어 진행 중인 세이브에도 넣고 뺄 수 있습니다.</div>
+      <div style="margin-bottom:14px;"><div style="font-size:12px;font-weight:700;letter-spacing:1px;color:#8f949e;">필요한 것</div><div style="color:#cfcbc3;">게임 버전에 맞는 <b style="color:#f3f1ec;">SKSE64</b>, <b style="color:#f3f1ec;">Address Library for SKSE Plugins</b>(AE 1.7.104는 All in One v13 이상). VR은 지원하지 않습니다.</div></div>
+      <div style="margin-bottom:14px;"><div style="font-size:12px;font-weight:700;letter-spacing:1px;color:#8f949e;">작동 확인</div><div style="color:#cfcbc3;">아래 로그에 <code style="color:#e8d3a8;">Patched ID …</code> 줄이 네 개 있으면 됩니다.
+          <div style="margin-top:6px;padding:9px 12px;background:#0e0f12;border:1px solid #2c2f36;border-radius:8px;font-family:Consolas,'D2Coding',monospace;font-size:13px;color:#d6d2ca;word-break:break-all;">Documents/My Games/Skyrim Special Edition/SKSE/AliasLockDeadlockFix.log</div><div style="margin-top:4px;font-size:12px;color:#8f949e;">GOG판은 <code style="color:#e8d3a8;">Skyrim Special Edition GOG</code> 폴더입니다.</div></div></div>
+      <div style="margin-bottom:14px;"><div style="font-size:12px;font-weight:700;letter-spacing:1px;color:#8f949e;">끄기</div><div style="color:#cfcbc3;"><code style="color:#e8d3a8;">SKSE/Plugins/AliasLockDeadlockFix.ini</code>에서 <code style="color:#e8d3a8;">EnableFix=false</code></div></div>
+    </div>
+  </div>
+
+  <!-- 호환성과 한계 -->
+  <div style="padding:26px 32px;border-top:1px solid #23262d;">
+    <div style="font-size:12px;font-weight:700;letter-spacing:2px;color:#d9b26a;">06 · 호환성과 한계</div>
+    <h2 style="margin:4px 0 12px;padding:0;border:0;font-size:22px;font-weight:800;line-height:1.4;color:#f3f1ec;">알아 두실 것</h2>
+    <div style="font-size:14px;color:#cfcbc3;">
+      <div style="margin-bottom:8px;"><span aria-hidden="true" style="color:#d9b26a;">●</span>&nbsp; <b style="color:#f3f1ec;">Power Attack Freeze Fix</b>(SE 1.5.97 전용)는 같은 별칭 잠금을 다루지만 고치는 결함이 다릅니다. 함께 시험하지는 않았습니다.</div>
+      <div style="margin-bottom:8px;"><span aria-hidden="true" style="color:#d9b26a;">●</span>&nbsp; <b style="color:#f3f1ec;">AI Package Management Framework</b>는 엔진의 별칭 패키지 검색을 먼저 부르므로, 코드상 두 모드가 함께 적용될 것으로 봅니다. 함께 시험하지는 않았습니다.</div>
+      <div style="margin-bottom:8px;"><span aria-hidden="true" style="color:#d9b26a;">●</span>&nbsp; 같은 두 잠금을 같은 순서로 잡는 곳이 엔진에 두 군데 더 있습니다(NPC 별칭 패키지 목록, 세이브 로드 중 별칭 정리). 이 모드는 그곳을 바꾸지 않습니다.</div>
+      <div style="margin-bottom:8px;"><span aria-hidden="true" style="color:#d9b26a;">●</span>&nbsp; 시험한 버전은 SE 1.5.97, AE 1.6.640·1.6.1170·1.7.104입니다. GOG 1.6.1179 같은 다른 빌드는 시험하지 않았고, 검사를 통과한 자리만 패치합니다.</div>
+      <div><span aria-hidden="true" style="color:#d9b26a;">●</span>&nbsp; 이 교착이 아닌 다른 원인의 멈춤에는 효과가 없습니다.</div>
+    </div>
+  </div>
+
+  <!-- 꼬리 -->
+  <div style="padding:22px 32px 26px;border-top:1px solid #23262d;background:#111317;">
+    <div style="font-size:12px;color:#8f949e;line-height:1.7;"><b style="color:#b9b5ad;">AI 사용 안내</b> · 플러그인 코드, 시험 장치, 문서, 이 글은 AI 코딩 에이전트가 만들었고 작성자가 지휘하고 확인했습니다. 덤프 분석과 게임 안 시험도 AI가 작성자의 PC에서 돌렸습니다. 소스, 시행 기록, 플러그인 로그는 GitHub에 공개되어 있습니다(덤프 원본은 크기 때문에 넣지 않았습니다).</div>
+    <div style="margin-top:10px;font-size:12px;color:#8f949e;">라이선스 GPL-3.0-or-later · <a href="https://www.nexusmods.com/skyrimspecialedition/mods/202750" style="color:#d9b26a;text-decoration:none;">넥서스 모드 페이지</a> · <a href="https://github.com/servaltullius/AliasLockDeadlockFix" style="color:#d9b26a;text-decoration:none;">GitHub 저장소</a></div>
+  </div>
+
+</div>
