@@ -1,0 +1,11 @@
+trial	t0	armed	cast_status	met	b_returned	a_returned	a_removed	deadlock_logged	count_before	count_after	event_delivered	ms_to_event	main_thread_ok	hung	ok
+1	12:20:13	1.0	504	True	True	True	True	False	0.0	1.0	True	633	True	False	True
+2	12:20:15	1.0	504	True	True	True	True	False	1.0	2.0	True	627	True	False	True
+3	12:20:17	1.0	504	True	True	True	True	False	2.0	3.0	True	632	True	False	True
+4	12:20:20	1.0	504	True	True	True	True	False	3.0	4.0	True	614	True	False	True
+5	12:20:22	1.0	504	True	True	True	True	False	4.0	5.0	True	633	True	False	True
+6	12:20:24	1.0	504	True	True	True	True	False	5.0	6.0	True	633	True	False	True
+7	12:20:27	1.0	504	True	True	True	True	False	6.0	7.0	True	633	True	False	True
+8	12:20:29	1.0	504	True	True	True	True	False	7.0	8.0	True	649	True	False	True
+9	12:20:31	1.0	504	True	True	True	True	False	8.0	9.0	True	614	True	False	True
+10	12:20:34	1.0	504	True	True	True	True	False	9.0	10.0	True	648	True	False	True

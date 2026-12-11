@@ -16,10 +16,12 @@ namespace aldf::test
 {
     struct Sites
     {
-        std::uintptr_t iteratorCallReturn;  // ID 12720+0x6A, return address of its functor call (vtbl[1])
-        std::uintptr_t relayVisit;          // ID 54030, slot 1 of the EventRelayFunctor vtable (ID 217029)
-        std::uintptr_t addAlias;            // ID 12046, ExtraDataList alias instance add
-        std::uintptr_t removeAlias;         // ID 12047, ExtraDataList alias instance remove
+        // IDs are SE 1.5.97 / AE.
+        std::uintptr_t iteratorCallReturn;      // 12585+0x7A / 12720+0x6A, return address of its functor call (vtbl[1])
+        std::ptrdiff_t iteratorLockStackOffset; // 0x60 / 0x40: the iterator keeps &array->lock at [its rsp+offset]
+        std::uintptr_t relayVisit;              // 53218 / 54030, slot 1 of the EventRelayFunctor vtable
+        std::uintptr_t addAlias;                // 11907 / 12046, ExtraDataList alias instance add
+        std::uintptr_t removeAlias;             // 11908 / 12047, ExtraDataList alias instance remove
     };
 
     void LoadSettings(const std::filesystem::path& iniPath);

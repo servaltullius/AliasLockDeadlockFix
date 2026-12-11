@@ -63,6 +63,15 @@
 
 `fixed-paths-30.tsv`의 `ms_to_b_return`은 실행기가 무장 호출이 돌아온 뒤부터 잰 값이다. 무장 호출이 늦게 돌아오면 작게 나온다(패키지 시행 6·18의 8ms). B가 실제로 엔진 함수에서 돌아오기까지 걸린 시간은 플러그인 로그의 `returned after`에 있다(그 두 시행은 305ms, 302ms).
 
+## v1.1-runtimes/ — 1.1.0의 런타임별 시험 (2026-12-11 12:03~12:44)
+
+폴더 하나가 런타임 하나다(`ae1.6.1170/`, `ae1.7.104/`, `se1.5.97/`). 열의 뜻은 위와 같다.
+
+- `vanilla-relay.tsv`, `vanilla-paths.tsv`, `vanilla-<경로>.plugin.log`: 바닐라 모드, 경로마다 한 번 실행에 1회. 1.6.1170 폴더에는 없다(기존 시험으로 대신함).
+- `fixed-relay.tsv`, `fixed-paths.tsv`, `fixed.plugin.log`: 수정 모드 한 실행에서 이벤트 중계 10회, 이어서 해제·시전·패키지 5라운드 15회.
+- `release.plugin.log`: 배포용 DLL로 띄운 실행의 플러그인 로그(네 지점 패치).
+- `se1.5.97/vanilla-package-attempt1-stalled-before-trial.plugin.log`: 패키지 시행을 켜기 전에 메인 스레드가 멈춘 실행의 로그. 시행 기록이 없다. 같은 일이 한 번 더 있었고 그 로그는 다음 실행이 덮어썼다.
+
 ## harness-iterations/ — 재현 장치를 다듬던 단계 (최종 결과에 넣지 않음)
 
 - `iteration1-papyrus-start-then-cast.tsv`: A를 Papyrus `Quest.Start`로, B를 `Spell.Cast`로 촉발했다. A가 붙잡혀 있는 동안 B가 출발하지 못했다(23:57).

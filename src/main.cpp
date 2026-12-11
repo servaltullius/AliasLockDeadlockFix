@@ -1,7 +1,9 @@
+#include "alias_patches.h"
 #include "alias_snapshot.h"
-#include "byte_validation.h"
 #include "test_hooks.h"
 #include "test_paths.h"
+
+#include <REL/Offset2ID.h>
 
 #define WIN32_LEAN_AND_MEAN
 #define NOMINMAX
@@ -23,69 +25,21 @@ extern "C" IMAGE_DOS_HEADER __ImageBase;
 
 namespace
 {
-    constexpr REL::Version supportedRuntime{ 1, 6, 1170, 0 };
-    constexpr REL::ID originalIteratorID{ 12720 };
-    constexpr REL::ID originalPackageSearchID{ 12721 };
-    constexpr REL::ID checkPackageID{ 29619 };
-
-    constexpr auto iteratorBytes = std::to_array<std::uint8_t>({
-        0x41, 0x56, 0x48, 0x83, 0xEC, 0x30, 0x48, 0xC7, 0x44, 0x24, 0x20, 0xFE,
-        0xFF, 0xFF, 0xFF, 0x48, 0x89, 0x5C, 0x24, 0x48, 0x48, 0x89, 0x74, 0x24,
-        0x50, 0x48, 0x89, 0x7C, 0x24, 0x58, 0x4C, 0x8B, 0xF2, 0x48, 0x8B, 0xF9,
-        0x48, 0x8D, 0x59, 0x28, 0x48, 0x89, 0x5C, 0x24, 0x40, 0x48, 0x8B, 0xCB,
-        0xE8, 0xAB, 0x6D, 0xB4, 0x00, 0x90, 0x8B, 0x47, 0x20, 0x85, 0xC0, 0x74,
-        0x3B, 0x48, 0x8B, 0x7F, 0x10, 0x48, 0x8D, 0x34, 0xC7, 0x48, 0x3B, 0xFE,
-        0x74, 0x2E, 0x66, 0x0F, 0x1F, 0x44, 0x00, 0x00, 0x48, 0x8B, 0x07, 0x48,
-        0x85, 0xC0, 0x74, 0x17, 0x48, 0x8B, 0x50, 0x08, 0x48, 0x85, 0xD2, 0x74,
-        0x0E, 0x49, 0x8B, 0x06, 0x49, 0x8B, 0xCE, 0xFF, 0x50, 0x08, 0x83, 0xF8,
-        0x01, 0x75, 0x09, 0x48, 0x83, 0xC7, 0x08, 0x48, 0x3B, 0xFE, 0x75, 0xD8,
-        0x48, 0x85, 0xDB, 0x74, 0x09, 0x48, 0x8B, 0xCB, 0xE8, 0x1B, 0x70, 0xB4,
-        0x00, 0x90, 0x48, 0x8B, 0x5C, 0x24, 0x48, 0x48, 0x8B, 0x74, 0x24, 0x50,
-        0x48, 0x8B, 0x7C, 0x24, 0x58, 0x48, 0x83, 0xC4, 0x30, 0x41, 0x5E, 0xC3,
-    });
-    static_assert(iteratorBytes.size() == 0x9C);
-
-    constexpr auto packageSearchBytes = std::to_array<std::uint8_t>({
-        0x40, 0x57, 0x41, 0x54, 0x41, 0x55, 0x41, 0x56, 0x41, 0x57, 0x48, 0x83,
-        0xEC, 0x30, 0x48, 0xC7, 0x44, 0x24, 0x20, 0xFE, 0xFF, 0xFF, 0xFF, 0x48,
-        0x89, 0x5C, 0x24, 0x68, 0x48, 0x89, 0x6C, 0x24, 0x70, 0x48, 0x89, 0x74,
-        0x24, 0x78, 0x4C, 0x8B, 0xE2, 0x4C, 0x8B, 0xF9, 0x45, 0x33, 0xED, 0x48,
-        0x8D, 0x59, 0x28, 0x48, 0x89, 0x5C, 0x24, 0x60, 0x48, 0x8B, 0xCB, 0xE8,
-        0xF0, 0x6C, 0xB4, 0x00, 0x90, 0x45, 0x8B, 0xF5, 0x45, 0x39, 0x6F, 0x20,
-        0x76, 0x5E, 0x66, 0x0F, 0x1F, 0x44, 0x00, 0x00, 0x49, 0x8B, 0x4F, 0x10,
-        0x41, 0x8B, 0xC6, 0x48, 0x8B, 0x2C, 0xC1, 0x48, 0x85, 0xED, 0x74, 0x3A,
-        0x48, 0x8B, 0x45, 0x10, 0x48, 0x85, 0xC0, 0x74, 0x31, 0x41, 0x8B, 0xFD,
-        0x44, 0x39, 0x68, 0x10, 0x76, 0x28, 0x48, 0x8B, 0x08, 0x8B, 0xC7, 0x48,
-        0x8B, 0x34, 0xC1, 0x48, 0x85, 0xF6, 0x74, 0x0F, 0x49, 0x8B, 0xD4, 0x48,
-        0x8B, 0xCE, 0xE8, 0xC5, 0x3E, 0x31, 0x00, 0x84, 0xC0, 0x75, 0x16, 0xFF,
-        0xC7, 0x48, 0x8B, 0x45, 0x10, 0x3B, 0x78, 0x10, 0x72, 0xD8, 0x41, 0xFF,
-        0xC6, 0x45, 0x3B, 0x77, 0x20, 0x73, 0x05, 0xEB, 0xAB, 0x4C, 0x8B, 0xEE,
-        0x48, 0x85, 0xDB, 0x74, 0x09, 0x48, 0x8B, 0xCB, 0xE8, 0x3B, 0x6F, 0xB4,
-        0x00, 0x90, 0x49, 0x8B, 0xC5, 0x48, 0x8B, 0x5C, 0x24, 0x68, 0x48, 0x8B,
-        0x6C, 0x24, 0x70, 0x48, 0x8B, 0x74, 0x24, 0x78, 0x48, 0x83, 0xC4, 0x30,
-        0x41, 0x5F, 0x41, 0x5E, 0x41, 0x5D, 0x41, 0x5C, 0x5F, 0xC3,
-    });
-    static_assert(packageSearchBytes.size() == 0xD6);
-
-    struct PatchSite
-    {
-        REL::ID id;
-        std::ptrdiff_t offset;
-        std::string_view name;
-        std::array<std::uint8_t, 5> expected;
-    };
-
-    constexpr std::array iteratorSites{
-        PatchSite{ REL::ID{ 12050 }, 0x86, "ID 12050+0x86", { 0xE8, 0x65, 0x4C, 0x01, 0x00 } },
-        PatchSite{ REL::ID{ 38753 }, 0x13D, "ID 38753+0x13D", { 0xE8, 0x3E, 0xEC, 0xAB, 0xFF } },
-        PatchSite{ REL::ID{ 38754 }, 0x154, "ID 38754+0x154", { 0xE8, 0x67, 0xEA, 0xAB, 0xFF } },
-    };
-    constexpr PatchSite packageSite{ REL::ID{ 12057 }, 0x23, "ID 12057+0x23", { 0xE9, 0x98, 0x49, 0x01, 0x00 } };
 #ifdef ALDF_TEST_HOOKS
-    constexpr REL::ID addAliasID{ 12046 };
-    constexpr REL::ID removeAliasID{ 12047 };
-    constexpr REL::ID relayVisitID{ 54030 };
-    constexpr std::ptrdiff_t iteratorCallReturnOffset = 0x6A;
+    // Reproduction harness sites, SE 1.5.97 ID first.
+    constexpr REL::RelocationID addAliasID{ 11907, 12046 };
+    constexpr REL::RelocationID removeAliasID{ 11908, 12047 };
+    constexpr REL::RelocationID relayVisitID{ 53218, 54030 };
+    constexpr REL::RelocationID castAliasSpellsID{ 37804, 38753 };
+    constexpr REL::RelocationID dispelAliasSpellsID{ 37805, 38754 };
+    constexpr REL::RelocationID packageSearchCallerID{ 11918, 12057 };
+    // Same offset in SE 12586 and AE 12721: the package search's call of BSReadWriteLock::LockForRead.
+    constexpr std::ptrdiff_t packageLockCallOffset = 0x3B;
+
+    // The iterator's functor call returns here (SE 12585+0x7A, AE 12720+0x6A), and the iterator keeps
+    // &array->lock at [rsp+0x60] (SE) or [rsp+0x40] (AE) during that call.
+    std::ptrdiff_t IteratorCallReturnOffset() { return REL::Module::IsSE() ? 0x7A : 0x6A; }
+    std::ptrdiff_t IteratorLockStackOffset() { return REL::Module::IsSE() ? 0x60 : 0x40; }
 #endif
 
     using Iterator = void (*)(RE::ExtraAliasInstanceArray*, void*);
@@ -229,7 +183,7 @@ namespace
             [array, functor] {
                 static std::atomic_flag warned;
                 if (!warned.test_and_set(std::memory_order_relaxed)) {
-                    spdlog::warn("Alias snapshot allocation failed. Falling back to engine ID 12720.");
+                    spdlog::warn("Alias snapshot allocation failed. Falling back to the original engine iterator.");
                 }
                 originalIterator(array, functor);
             });
@@ -249,33 +203,30 @@ namespace
             [array, actor] { return originalPackageSearch(array, actor); });
     }
 
-    template <std::size_t Size>
-    bool ValidateBytes(std::string_view site, std::uintptr_t address, const std::array<std::uint8_t, Size>& expected)
+    std::span<const std::uint8_t> CodeBytes(const REL::Segment& text, std::uintptr_t address, std::size_t size)
     {
-        const auto bytes = reinterpret_cast<const std::uint8_t*>(address);
-        const auto mismatch = aldf::FindByteMismatch(
-            std::span<const std::uint8_t, Size>{ expected }, std::span<const std::uint8_t, Size>{ bytes, Size });
-        if (mismatch) {
-            spdlog::warn("{} mismatch at +0x{:X} (expected 0x{:02X}, actual 0x{:02X}).",
-                site, mismatch->offset, mismatch->expected, mismatch->actual);
-            return false;
+        if (address < text.address() || size > text.size() || address - text.address() > text.size() - size) {
+            return {};
         }
-        return true;
+        return { reinterpret_cast<const std::uint8_t*>(address), size };
     }
 
-    std::uintptr_t ValidateSite(const PatchSite& site, std::string_view body, bool bodyMatches)
+    void LogValidationFailure(std::string_view name, const aldf::ValidationFailure& failure)
     {
-        if (!bodyMatches) {
-            spdlog::warn("{} skipped because the {} body did not match.", site.name, body);
-            return 0;
-        }
-
-        const REL::Relocation<std::uintptr_t> target{ site.id, site.offset };
-        return ValidateBytes(site.name, target.address(), site.expected) ? target.address() : 0;
+        const auto reason = [&] {
+            switch (failure.error) {
+            case aldf::ValidationError::Length: return "length mismatch";
+            case aldf::ValidationError::Byte: return "byte mismatch";
+            case aldf::ValidationError::Opcode: return "opcode mismatch";
+            case aldf::ValidationError::Target: return "rel32 target mismatch";
+            }
+            return "validation failure";
+        }();
+        spdlog::warn("{} {} at +0x{:X} (expected 0x{:X}, actual 0x{:X}).",
+            name, reason, failure.offset, failure.expected, failure.actual);
     }
 
-    template <class Function>
-    std::uintptr_t PrepareBranchTarget(SKSE::Trampoline& trampoline, Function target)
+    std::uintptr_t PrepareBranchTarget(SKSE::Trampoline& trampoline, std::uintptr_t target)
     {
         // Seed CommonLib's branch cache before changing engine code. It replaces the scratch call
         // in the next free slot with the 14-byte stub as it allocates that slot.
@@ -297,7 +248,7 @@ namespace
 
 #ifdef ALDF_TEST_HOOKS
     void InstallTestHooks(bool enabled, bool packagePatchEnabled, const std::optional<std::filesystem::path>& iniPath,
-        std::uintptr_t iterator)
+        std::uintptr_t iterator, std::uintptr_t packageSearch)
     {
         if (iniPath) {
             aldf::test::LoadSettings(*iniPath);
@@ -309,99 +260,162 @@ namespace
                 aldf::test::paths::OnDataLoaded();
             }
         });
-        aldf::test::Install(enabled, { iterator + iteratorCallReturnOffset,
+        aldf::test::Install(enabled, { iterator + IteratorCallReturnOffset(), IteratorLockStackOffset(),
                                         REL::Relocation<std::uintptr_t>{ relayVisitID }.address(),
                                         REL::Relocation<std::uintptr_t>{ addAliasID }.address(),
                                         REL::Relocation<std::uintptr_t>{ removeAliasID }.address() });
         aldf::test::paths::Install(enabled, packagePatchEnabled,
-            { REL::Relocation<std::uintptr_t>{ REL::ID{ 207685 } }.address(),
-                REL::Relocation<std::uintptr_t>{ REL::ID{ 207687 } }.address(),
-                REL::Relocation<std::uintptr_t>{ REL::ID{ 38753 } }.address(),
-                REL::Relocation<std::uintptr_t>{ REL::ID{ 38754 } }.address(),
-                REL::Relocation<std::uintptr_t>{ REL::ID{ 12057 } }.address(),
-                REL::Relocation<std::uintptr_t>{ originalPackageSearchID, 0x3B }.address(),
+            { REL::Relocation<std::uintptr_t>{ RE::VTABLE___CastAliasSpellVisitor[0] }.address(),
+                REL::Relocation<std::uintptr_t>{ RE::VTABLE___DispelAliasSpellVisitor[0] }.address(),
+                REL::Relocation<std::uintptr_t>{ castAliasSpellsID }.address(),
+                REL::Relocation<std::uintptr_t>{ dispelAliasSpellsID }.address(),
+                REL::Relocation<std::uintptr_t>{ packageSearchCallerID }.address(),
+                packageSearch ? packageSearch + packageLockCallOffset : 0,
                 REL::Relocation<std::uintptr_t>{ addAliasID }.address(),
                 REL::Relocation<std::uintptr_t>{ removeAliasID }.address() });
     }
 #endif
 
-    void InstallPatches([[maybe_unused]] bool enabled, [[maybe_unused]] const std::optional<std::filesystem::path>& iniPath)
+    void InstallPatches(const SKSE::LoadInterface* skse, const aldf::RuntimePatchTable<REL::RelocationID>& patches,
+        [[maybe_unused]] bool enabled, [[maybe_unused]] const std::optional<std::filesystem::path>& iniPath)
     {
-        const REL::Relocation<Iterator> iterator{ originalIteratorID };
-        const bool iteratorMatches = ValidateBytes("ID 12720", iterator.address(), iteratorBytes);
-        const auto relayAddress = ValidateSite(iteratorSites.front(), "ID 12720", iteratorMatches);
+        const auto& module = REL::Module::get();
+        const auto text = module.segment(REL::Segment::textx);
+        // The direct ID lookup terminates the game if an ID is absent. Iterate the public
+        // mapping so an unrecognized ID can skip just the shapes and sites that need it.
+        const REL::Offset2ID addressLibrary;
+        const auto resolve = [&](REL::RelocationID relocation) -> std::uintptr_t {
+            const auto id = relocation.id();
+            const auto entry = std::ranges::find(addressLibrary, id, &REL::IDDB::mapping_t::id);
+            if (entry == addressLibrary.end()) {
+                spdlog::warn("Address Library ID {} is missing.", id);
+                return 0;
+            }
+            const auto address = module.base() + entry->offset;
+            if (CodeBytes(text, address, 1).empty()) {
+                spdlog::warn("Address Library ID {} points outside the executable code section.", id);
+                return 0;
+            }
+            return address;
+        };
+
+        constexpr auto iteratorIndex = std::to_underlying(aldf::ShapeKind::Iterator);
+        constexpr auto packageIndex = std::to_underlying(aldf::ShapeKind::PackageSearch);
+        std::array<std::uintptr_t, std::tuple_size_v<decltype(patches.shapes)>> targets{};
+        for (std::size_t index = 0; index < patches.shapes.size(); ++index) {
+            const auto& shape = patches.shapes[index];
+            const auto address = resolve(shape.function);
+            if (!address) {
+                continue;
+            }
+            const auto failure = aldf::ValidateFunctionShape(shape, CodeBytes(text, address, shape.length), address, resolve);
+            if (failure) {
+                LogValidationFailure(fmt::format("ID {}", shape.function.id()), *failure);
+                continue;
+            }
+            targets[index] = address;
+        }
+
+        std::array<std::uintptr_t, std::tuple_size_v<decltype(patches.sites)>> addresses{};
+        for (std::size_t index = 0; index < patches.sites.size(); ++index) {
+            const auto& site = patches.sites[index];
+            const auto targetIndex = std::to_underlying(site.target);
+            if (!targets[targetIndex]) {
+                spdlog::warn("ID {}+0x{:X} skipped because the ID {} body did not match.",
+                    site.function.id(), site.offset, patches.shapes[targetIndex].function.id());
+                continue;
+            }
+            const auto caller = resolve(site.function);
+            if (!caller) {
+                continue;
+            }
+            const auto address = caller + site.offset;
+            const auto failure = aldf::ValidateRel32(CodeBytes(text, address, aldf::rel32Length),
+                address, site.opcode, targets[targetIndex]);
+            if (failure) {
+                LogValidationFailure(fmt::format("ID {}+0x{:X}", site.function.id(), site.offset), *failure);
+                continue;
+            }
+            addresses[index] = address;
+        }
+
 #ifdef ALDF_TEST_HOOKS
+        const bool installTestHooks = addresses.front() != 0;
         if (!enabled) {
-            if (relayAddress) {
-                SKSE::AllocTrampoline(aldf::test::paths::vanillaTrampolineBytes);
-                InstallTestHooks(false, false, iniPath, iterator.address());
+            if (installTestHooks) {
+                SKSE::Init(skse, { .log = false, .trampoline = true, .trampolineSize = aldf::test::paths::vanillaTrampolineBytes });
+                InstallTestHooks(false, false, iniPath, targets[iteratorIndex], targets[packageIndex]);
             }
             return;
         }
 #endif
-        const std::array iteratorAddresses{
-            relayAddress,
-            ValidateSite(iteratorSites[1], "ID 12720", iteratorMatches),
-            ValidateSite(iteratorSites[2], "ID 12720", iteratorMatches),
-        };
-        const REL::Relocation<PackageSearch> packageSearch{ originalPackageSearchID };
-        const bool packageSearchMatches = ValidateBytes("ID 12721", packageSearch.address(), packageSearchBytes);
-        const auto packageAddress = ValidateSite(packageSite, "ID 12721", packageSearchMatches);
-
-        const auto iteratorCount = std::ranges::count_if(iteratorAddresses, [](auto address) { return address != 0; });
-        const auto patchCount = static_cast<std::size_t>(iteratorCount) + (packageAddress != 0);
+        const auto patchCount = std::ranges::count_if(addresses, [](auto address) { return address != 0; });
         if (patchCount == 0) {
             return;
         }
 
-        SKSE::AllocTrampoline(patchCount * 14);
+        constexpr std::size_t branchStubSize = 14;
+        const auto trampolineSize = static_cast<std::size_t>(patchCount) * branchStubSize;
+        SKSE::Init(skse, { .log = false, .trampoline = true, .trampolineSize = trampolineSize });
         auto& trampoline = SKSE::GetTrampoline();
-        if (iteratorCount) {
-            originalIterator = iterator;
-            const auto stub = PrepareBranchTarget(trampoline, ForEachAliasUnlocked);
-            for (const auto address : iteratorAddresses) {
-                if (address) {
-                    ValidateBranchRange(address, stub);
-                }
-            }
+        if (targets[iteratorIndex]) {
+            originalIterator = REL::Relocation<Iterator>{ targets[iteratorIndex] };
         }
-        if (packageAddress) {
-            originalPackageSearch = packageSearch;
-            checkPackage = REL::Relocation<CheckPackage>{ checkPackageID };
-            const auto stub = PrepareBranchTarget(trampoline, FindAliasPackageUnlocked);
-            ValidateBranchRange(packageAddress, stub);
+        if (targets[packageIndex]) {
+            originalPackageSearch = REL::Relocation<PackageSearch>{ targets[packageIndex] };
+            checkPackage = REL::Relocation<CheckPackage>{ aldf::checkPackageID<REL::RelocationID> };
+        }
+
+        const std::array replacements{ reinterpret_cast<std::uintptr_t>(ForEachAliasUnlocked),
+            reinterpret_cast<std::uintptr_t>(FindAliasPackageUnlocked) };
+        std::array<std::uintptr_t, replacements.size()> stubs{};
+        for (std::size_t index = 0; index < addresses.size(); ++index) {
+            if (!addresses[index]) {
+                continue;
+            }
+            const auto targetIndex = std::to_underlying(patches.sites[index].target);
+            auto& stub = stubs[targetIndex];
+            if (!stub) {
+                stub = PrepareBranchTarget(trampoline, replacements[targetIndex]);
+            }
+            ValidateBranchRange(addresses[index], stub);
         }
 #ifdef ALDF_TEST_HOOKS
-        if (relayAddress) {
-            InstallTestHooks(true, packageAddress != 0, iniPath, iterator.address());
+        if (installTestHooks) {
+            InstallTestHooks(true, addresses.back() != 0, iniPath, targets[iteratorIndex], targets[packageIndex]);
         }
 #endif
 
-        for (const auto address : iteratorAddresses) {
-            if (address) {
-                trampoline.write_call<5>(address, ForEachAliasUnlocked);
+        for (std::size_t index = 0; index < addresses.size(); ++index) {
+            const auto address = addresses[index];
+            if (!address) {
+                continue;
             }
-        }
-        if (packageAddress) {
-            trampoline.write_branch<5>(packageAddress, FindAliasPackageUnlocked);
+            const auto& site = patches.sites[index];
+            const auto replacement = replacements[std::to_underlying(site.target)];
+            if (site.opcode == aldf::Opcode::Call) {
+                trampoline.write_call<5>(address, replacement);
+            } else {
+                trampoline.write_branch<5>(address, replacement);
+            }
         }
 
         // Logging is best effort once engine code points into the plugin.
         try {
-            for (std::size_t i = 0; i < iteratorAddresses.size(); ++i) {
-                if (iteratorAddresses[i]) {
-                    spdlog::info("Patched {} for alias iteration without the lock during callbacks.", iteratorSites[i].name);
+            for (std::size_t index = 0; index < addresses.size(); ++index) {
+                if (addresses[index]) {
+                    const auto& site = patches.sites[index];
+                    spdlog::info("Patched ID {}+0x{:X} for {}.", site.function.id(), site.offset,
+                        site.target == aldf::ShapeKind::Iterator ?
+                            "alias iteration without the lock during callbacks" : "alias package checks without the lock");
                 }
-            }
-            if (packageAddress) {
-                spdlog::info("Patched {} for alias package checks without the lock.", packageSite.name);
             }
         } catch (...) {
         }
     }
 }
 
-SKSEPluginLoad(const SKSE::LoadInterface* skse)
+SKSE_PLUGIN_LOAD(const SKSE::LoadInterface* skse)
 {
     try {
         InitializeLogging();
@@ -411,10 +425,6 @@ SKSEPluginLoad(const SKSE::LoadInterface* skse)
         const auto iniPath = IniPath();
         const bool enabled = ReadEnableFix(iniPath);
         spdlog::info("[General] EnableFix={}", enabled);
-        if (runtime != supportedRuntime) {
-            spdlog::warn("Patch skipped for unsupported runtime. Expected {}.", supportedRuntime.string("."));
-            return true;
-        }
 #ifndef ALDF_TEST_HOOKS
         if (!enabled) {
             spdlog::info("Patch disabled by configuration.");
@@ -422,8 +432,13 @@ SKSEPluginLoad(const SKSE::LoadInterface* skse)
         }
 #endif
 
-        SKSE::Init(skse);
-        InstallPatches(enabled, iniPath);
+        if (REL::Module::IsSE()) {
+            InstallPatches(skse, aldf::sePatches<REL::RelocationID>, enabled, iniPath);
+        } else if (REL::Module::IsAE()) {
+            InstallPatches(skse, aldf::aePatches<REL::RelocationID>, enabled, iniPath);
+        } else {
+            spdlog::warn("Patch skipped for unsupported runtime {}.", runtime.string("."));
+        }
         return true;
     } catch (const std::exception& error) {
         spdlog::error("Plugin initialization failed. {}", error.what());

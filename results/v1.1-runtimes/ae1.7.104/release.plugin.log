@@ -1,0 +1,6 @@
+[2026-12-11 12:21:40.921] [info] [t18608] Runtime 1.7.104.0
+[2026-12-11 12:21:40.922] [info] [t18608] [General] EnableFix=true
+[2026-12-11 12:21:40.937] [info] [t18608] Patched ID 12050+0x86 for alias iteration without the lock during callbacks.
+[2026-12-11 12:21:40.937] [info] [t18608] Patched ID 38753+0x13D for alias iteration without the lock during callbacks.
+[2026-12-11 12:21:40.937] [info] [t18608] Patched ID 38754+0x154 for alias iteration without the lock during callbacks.
+[2026-12-11 12:21:40.937] [info] [t18608] Patched ID 12057+0x23 for alias package checks without the lock.

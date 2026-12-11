@@ -1,5 +1,7 @@
 #include "test_paths.h"
 
+#include "byte_validation.h"
+
 #define WIN32_LEAN_AND_MEAN
 #define NOMINMAX
 #include <Windows.h>
@@ -56,8 +58,6 @@ namespace aldf::test::paths
             int afterEnterHoldMs{ 300 };
             int watchdogMs{ 5000 };
         };
-
-        constexpr std::array<std::uint8_t, 5> packageLockCallBytes{ 0xE8, 0xF0, 0x6C, 0xB4, 0x00 };
 
         Settings settings;
         std::atomic<RE::TESGlobal*> armGlobal{ nullptr };
@@ -312,16 +312,23 @@ namespace aldf::test::paths
 
     void Install(bool fixEnabled, bool packagePatchEnabled, const Sites& sites)
     {
-        const auto castVisit = REL::Relocation<std::uintptr_t>{ REL::ID{ 38846 } }.address();
-        const auto dispelVisit = REL::Relocation<std::uintptr_t>{ REL::ID{ 38848 } }.address();
+        // SE 1.5.97 ID first.
+        const auto castVisit = REL::Relocation<std::uintptr_t>{ REL::RelocationID{ 37879, 38846 } }.address();
+        const auto dispelVisit = REL::Relocation<std::uintptr_t>{ REL::RelocationID{ 37881, 38848 } }.address();
         if (Slot1(sites.castVisitorVtable) != castVisit || Slot1(sites.dispelVisitorVtable) != dispelVisit) {
-            spdlog::warn("[test-path] alias spell visitor vtable slot 1 is not ID 38846/38848; the path reproduction stays off");
+            spdlog::warn("[test-path] alias spell visitor vtable slot 1 is not the engine's cast/dispel visitor; the path reproduction stays off");
             return;
         }
-        if (!fixEnabled && std::memcmp(reinterpret_cast<const void*>(sites.packageLockCall), packageLockCallBytes.data(),
-                               packageLockCallBytes.size()) != 0) {
-            spdlog::warn("[test-path] ID 12721+0x3B is not its LockForRead call; the path reproduction stays off");
-            return;
+        if (!fixEnabled) {
+            const auto lockForRead = REL::Relocation<std::uintptr_t>{ REL::RelocationID{ 66976, 68233 } }.address();
+            const auto failure = sites.packageLockCall ?
+                aldf::ValidateRel32({ reinterpret_cast<const std::uint8_t*>(sites.packageLockCall), aldf::rel32Length },
+                    sites.packageLockCall, aldf::Opcode::Call, lockForRead) :
+                std::optional<aldf::ValidationFailure>{ aldf::ValidationFailure{ aldf::ValidationError::Target, 0, lockForRead, 0 } };
+            if (failure) {
+                spdlog::warn("[test-path] the package search's +0x3B is not its LockForRead call; the path reproduction stays off");
+                return;
+            }
         }
         addAlias = reinterpret_cast<AddAlias>(sites.addAlias);
         removeAlias = reinterpret_cast<RemoveAlias>(sites.removeAlias);

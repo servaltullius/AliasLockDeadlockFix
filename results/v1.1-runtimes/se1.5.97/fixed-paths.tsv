@@ -1,0 +1,16 @@
+trial	kind	t0	effect_before	met	b_returned	a_returned	a_removed	a_blocked_ms	deadlock_logged	effect_after	start_delta	finish_delta	package	ms_to_b_return	main_thread_ok	hung	ok
+1	dispel	12:30:56	True	True	True	True	True	0	False	False	0.0	1.0	None	514	True	False	True
+2	cast	12:30:59	False	True	True	True	True	0	False	True	1.0	0.0	None	513	True	False	True
+3	package	12:31:02	True	True	True	True	True	302	False	True	0.0	0.0	0xFE00080B	513	True	False	True
+4	dispel	12:31:05	True	True	True	True	True	0	False	False	0.0	1.0	None	510	True	False	True
+5	cast	12:31:07	False	True	True	True	True	0	False	True	1.0	0.0	None	512	True	False	True
+6	package	12:31:10	True	True	True	True	True	303	False	True	0.0	0.0	0xFE00080B	514	True	False	True
+7	dispel	12:31:13	True	True	True	True	True	0	False	False	0.0	1.0	None	515	True	False	True
+8	cast	12:31:16	False	True	True	True	True	0	False	True	1.0	0.0	None	513	True	False	True
+9	package	12:31:19	True	True	True	True	True	303	False	True	0.0	0.0	0xFE00080B	512	True	False	True
+10	dispel	12:31:22	True	True	True	True	True	0	False	False	0.0	1.0	None	512	True	False	True
+11	cast	12:31:25	False	True	True	True	True	0	False	True	1.0	0.0	None	514	True	False	True
+12	package	12:31:27	True	True	True	True	True	303	False	True	0.0	0.0	0xFE00080B	511	True	False	True
+13	dispel	12:31:30	True	True	True	True	True	0	False	False	0.0	1.0	None	514	True	False	True
+14	cast	12:31:33	False	True	True	True	True	0	False	True	1.0	0.0	None	514	True	False	True
+15	package	12:31:36	True	True	True	True	True	302	False	None	-6.0	-5.0	0xFE00080B	514	True	False	True

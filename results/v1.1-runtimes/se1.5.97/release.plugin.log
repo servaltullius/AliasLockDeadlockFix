@@ -1,0 +1,6 @@
+[2026-12-11 12:33:10.358] [info] [t47980] Runtime 1.5.97.0
+[2026-12-11 12:33:10.359] [info] [t47980] [General] EnableFix=true
+[2026-12-11 12:33:10.415] [info] [t47980] Patched ID 11911+0xEB for alias iteration without the lock during callbacks.
+[2026-12-11 12:33:10.415] [info] [t47980] Patched ID 37804+0x13D for alias iteration without the lock during callbacks.
+[2026-12-11 12:33:10.415] [info] [t47980] Patched ID 37805+0x154 for alias iteration without the lock during callbacks.
+[2026-12-11 12:33:10.415] [info] [t47980] Patched ID 11918+0x5A for alias package checks without the lock.

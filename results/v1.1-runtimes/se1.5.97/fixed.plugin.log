@@ -1,0 +1,182 @@
+[2026-12-11 12:30:07.964] [info] [t19252] Runtime 1.5.97.0
+[2026-12-11 12:30:07.965] [info] [t19252] [General] EnableFix=true
+[2026-12-11 12:30:08.019] [info] [t19252] [test] TEST BUILD. ArmPlugin=AliasLockDeadlockFixTest.esp ArmLocalFormID=0x800 EffectLocalFormID=0x802 FillQuestLocalFormID=0x804 RendezvousTimeoutMs=15000 AfterEnterHoldMs=300 WatchdogMs=5000
+[2026-12-11 12:30:08.020] [info] [t19252] [test-path] PathArmLocalFormID=0x806 FillQuestLocalFormID=0x804 in AliasLockDeadlockFixTest.esp
+[2026-12-11 12:30:08.020] [info] [t19252] [test] reproduction hooks installed (thread A calls ID 12046/12047, watchdog 5000 ms)
+[2026-12-11 12:30:08.020] [info] [t19252] [test-path] path reproduction installed (fixed mode): visitor vtables (ID 207685/207687) slot 1 wrapped
+[2026-12-11 12:30:08.020] [info] [t19252] Patched ID 11911+0xEB for alias iteration without the lock during callbacks.
+[2026-12-11 12:30:08.020] [info] [t19252] Patched ID 37804+0x13D for alias iteration without the lock during callbacks.
+[2026-12-11 12:30:08.020] [info] [t19252] Patched ID 37805+0x154 for alias iteration without the lock during callbacks.
+[2026-12-11 12:30:08.020] [info] [t19252] Patched ID 11918+0x5A for alias package checks without the lock.
+[2026-12-11 12:30:10.924] [info] [t16692] [test] arm global FE000800, test effect FE000802, fill quest FE000804 from AliasLockDeadlockFixTest.esp
+[2026-12-11 12:30:10.924] [info] [t16692] [test-path] path arm global FE000806, fill quest FE000804
+[2026-12-11 12:30:33.138] [info] [t276] [test] B holds the player's alias array read lock (array 0x27fa34be2a0), starting A
+[2026-12-11 12:30:33.138] [info] [t57420] [test] A enters ID 12046 (B is holding): list write lock, then alias array write lock
+[2026-12-11 12:30:33.441] [info] [t276] [test] B resumes after 303 ms (A entered); calling the alias callbacks next
+[2026-12-11 12:30:33.442] [info] [t57420] [test] A fill returned after 304 ms
+[2026-12-11 12:30:33.442] [info] [t276] [test] B relay returned after 304 ms (callbacks=28)
+[2026-12-11 12:30:33.442] [info] [t57420] [test] A removed the test alias instance (ID 12047)
+[2026-12-11 12:30:35.438] [info] [t57912] [test] B holds the player's alias array read lock (array 0x27fa34be2a0), starting A
+[2026-12-11 12:30:35.438] [info] [t8556] [test] A enters ID 12046 (B is holding): list write lock, then alias array write lock
+[2026-12-11 12:30:35.740] [info] [t57912] [test] B resumes after 302 ms (A entered); calling the alias callbacks next
+[2026-12-11 12:30:35.742] [info] [t8556] [test] A fill returned after 303 ms
+[2026-12-11 12:30:35.742] [info] [t8556] [test] A removed the test alias instance (ID 12047)
+[2026-12-11 12:30:35.742] [info] [t57912] [test] B relay returned after 303 ms (callbacks=28)
+[2026-12-11 12:30:37.739] [info] [t43556] [test] B holds the player's alias array read lock (array 0x27fa34be2a0), starting A
+[2026-12-11 12:30:37.739] [info] [t5472] [test] A enters ID 12046 (B is holding): list write lock, then alias array write lock
+[2026-12-11 12:30:38.041] [info] [t43556] [test] B resumes after 302 ms (A entered); calling the alias callbacks next
+[2026-12-11 12:30:38.042] [info] [t5472] [test] A fill returned after 303 ms
+[2026-12-11 12:30:38.042] [info] [t5472] [test] A removed the test alias instance (ID 12047)
+[2026-12-11 12:30:38.042] [info] [t43556] [test] B relay returned after 303 ms (callbacks=28)
+[2026-12-11 12:30:40.105] [info] [t48176] [test] B holds the player's alias array read lock (array 0x27fa34be2a0), starting A
+[2026-12-11 12:30:40.105] [info] [t28260] [test] A enters ID 12046 (B is holding): list write lock, then alias array write lock
+[2026-12-11 12:30:40.407] [info] [t48176] [test] B resumes after 302 ms (A entered); calling the alias callbacks next
+[2026-12-11 12:30:40.409] [info] [t28260] [test] A fill returned after 303 ms
+[2026-12-11 12:30:40.409] [info] [t28260] [test] A removed the test alias instance (ID 12047)
+[2026-12-11 12:30:40.409] [info] [t48176] [test] B relay returned after 304 ms (callbacks=28)
+[2026-12-11 12:30:42.405] [info] [t276] [test] B holds the player's alias array read lock (array 0x27fa34be2a0), starting A
+[2026-12-11 12:30:42.406] [info] [t32016] [test] A enters ID 12046 (B is holding): list write lock, then alias array write lock
+[2026-12-11 12:30:42.708] [info] [t276] [test] B resumes after 302 ms (A entered); calling the alias callbacks next
+[2026-12-11 12:30:42.709] [info] [t32016] [test] A fill returned after 303 ms
+[2026-12-11 12:30:42.709] [info] [t276] [test] B relay returned after 303 ms (callbacks=28)
+[2026-12-11 12:30:42.709] [info] [t32016] [test] A removed the test alias instance (ID 12047)
+[2026-12-11 12:30:44.722] [info] [t276] [test] B holds the player's alias array read lock (array 0x27fa34be2a0), starting A
+[2026-12-11 12:30:44.722] [info] [t11984] [test] A enters ID 12046 (B is holding): list write lock, then alias array write lock
+[2026-12-11 12:30:45.024] [info] [t276] [test] B resumes after 302 ms (A entered); calling the alias callbacks next
+[2026-12-11 12:30:45.025] [info] [t11984] [test] A fill returned after 302 ms
+[2026-12-11 12:30:45.025] [info] [t11984] [test] A removed the test alias instance (ID 12047)
+[2026-12-11 12:30:45.026] [info] [t276] [test] B relay returned after 303 ms (callbacks=28)
+[2026-12-11 12:30:47.105] [info] [t48176] [test] B holds the player's alias array read lock (array 0x27fa34be2a0), starting A
+[2026-12-11 12:30:47.106] [info] [t53464] [test] A enters ID 12046 (B is holding): list write lock, then alias array write lock
+[2026-12-11 12:30:47.409] [info] [t48176] [test] B resumes after 303 ms (A entered); calling the alias callbacks next
+[2026-12-11 12:30:47.410] [info] [t53464] [test] A fill returned after 304 ms
+[2026-12-11 12:30:47.410] [info] [t53464] [test] A removed the test alias instance (ID 12047)
+[2026-12-11 12:30:47.410] [info] [t48176] [test] B relay returned after 304 ms (callbacks=28)
+[2026-12-11 12:30:49.439] [info] [t58916] [test] B holds the player's alias array read lock (array 0x27fa34be2a0), starting A
+[2026-12-11 12:30:49.440] [info] [t54728] [test] A enters ID 12046 (B is holding): list write lock, then alias array write lock
+[2026-12-11 12:30:49.742] [info] [t58916] [test] B resumes after 302 ms (A entered); calling the alias callbacks next
+[2026-12-11 12:30:49.743] [info] [t54728] [test] A fill returned after 302 ms
+[2026-12-11 12:30:49.743] [info] [t54728] [test] A removed the test alias instance (ID 12047)
+[2026-12-11 12:30:49.743] [info] [t58916] [test] B relay returned after 303 ms (callbacks=28)
+[2026-12-11 12:30:51.755] [info] [t57912] [test] B holds the player's alias array read lock (array 0x27fa34be2a0), starting A
+[2026-12-11 12:30:51.755] [info] [t26132] [test] A enters ID 12046 (B is holding): list write lock, then alias array write lock
+[2026-12-11 12:30:52.057] [info] [t57912] [test] B resumes after 302 ms (A entered); calling the alias callbacks next
+[2026-12-11 12:30:52.058] [info] [t26132] [test] A fill returned after 302 ms
+[2026-12-11 12:30:52.058] [info] [t26132] [test] A removed the test alias instance (ID 12047)
+[2026-12-11 12:30:52.058] [info] [t57912] [test] B relay returned after 303 ms (callbacks=28)
+[2026-12-11 12:30:54.055] [info] [t44004] [test] B holds the player's alias array read lock (array 0x27fa34be2a0), starting A
+[2026-12-11 12:30:54.055] [info] [t48528] [test] A enters ID 12046 (B is holding): list write lock, then alias array write lock
+[2026-12-11 12:30:54.358] [info] [t44004] [test] B resumes after 303 ms (A entered); calling the alias callbacks next
+[2026-12-11 12:30:54.359] [info] [t48528] [test] A fill returned after 303 ms
+[2026-12-11 12:30:54.359] [info] [t44004] [test] B relay returned after 303 ms (callbacks=28)
+[2026-12-11 12:30:54.359] [info] [t48528] [test] A removed the test alias instance (ID 12047)
+[2026-12-11 12:30:56.704] [info] [t56668] [test-path] B starts a dispel (ID 38754) trial
+[2026-12-11 12:30:56.704] [info] [t56668] [test-path] B (dispel (ID 38754)) holds at its first DispelAliasSpellVisitor call, starting A
+[2026-12-11 12:30:56.704] [info] [t44552] [test-path] A enters ID 12046 (B is holding): list write lock, then alias array write lock
+[2026-12-11 12:30:56.704] [info] [t44552] [test-path] A fill returned after 0 ms
+[2026-12-11 12:30:56.704] [info] [t44552] [test-path] A removed the test alias instance (ID 12047)
+[2026-12-11 12:30:57.007] [info] [t56668] [test-path] B resumes after 302 ms (A entered)
+[2026-12-11 12:30:57.007] [info] [t56668] [test-path] B dispel (ID 38754) returned after 302 ms (held once)
+[2026-12-11 12:30:59.523] [info] [t57272] [test-path] B starts a cast (ID 38753) trial
+[2026-12-11 12:30:59.523] [info] [t57272] [test-path] B (cast (ID 38753)) holds at its first CastAliasSpellVisitor call, starting A
+[2026-12-11 12:30:59.523] [info] [t54104] [test-path] A enters ID 12046 (B is holding): list write lock, then alias array write lock
+[2026-12-11 12:30:59.523] [info] [t54104] [test-path] A fill returned after 0 ms
+[2026-12-11 12:30:59.523] [info] [t54104] [test-path] A removed the test alias instance (ID 12047)
+[2026-12-11 12:30:59.825] [info] [t57272] [test-path] B resumes after 302 ms (A entered)
+[2026-12-11 12:30:59.826] [info] [t57272] [test-path] B cast (ID 38753) returned after 302 ms (held once)
+[2026-12-11 12:31:02.338] [info] [t30352] [test-path] B starts a package (ID 12057 -> 12721) trial
+[2026-12-11 12:31:02.338] [info] [t30352] [test-path] B (package (ID 12057 -> 12721)) holds at the plugin's package search with the alias array read lock, starting A
+[2026-12-11 12:31:02.338] [info] [t57964] [test-path] A enters ID 12046 (B is holding): list write lock, then alias array write lock
+[2026-12-11 12:31:02.640] [info] [t30352] [test-path] B resumes after 302 ms (A entered)
+[2026-12-11 12:31:02.641] [info] [t57964] [test-path] A fill returned after 302 ms
+[2026-12-11 12:31:02.641] [info] [t30352] [test-path] B package search result FE00080B
+[2026-12-11 12:31:02.641] [info] [t30352] [test-path] B package (ID 12057 -> 12721) returned after 303 ms (held once)
+[2026-12-11 12:31:02.641] [info] [t57964] [test-path] A removed the test alias instance (ID 12047)
+[2026-12-11 12:31:05.203] [info] [t50152] [test-path] B starts a dispel (ID 38754) trial
+[2026-12-11 12:31:05.203] [info] [t50152] [test-path] B (dispel (ID 38754)) holds at its first DispelAliasSpellVisitor call, starting A
+[2026-12-11 12:31:05.203] [info] [t55808] [test-path] A enters ID 12046 (B is holding): list write lock, then alias array write lock
+[2026-12-11 12:31:05.203] [info] [t55808] [test-path] A fill returned after 0 ms
+[2026-12-11 12:31:05.203] [info] [t55808] [test-path] A removed the test alias instance (ID 12047)
+[2026-12-11 12:31:05.505] [info] [t50152] [test-path] B resumes after 302 ms (A entered)
+[2026-12-11 12:31:05.505] [info] [t50152] [test-path] B dispel (ID 38754) returned after 302 ms (held once)
+[2026-12-11 12:31:08.122] [info] [t55116] [test-path] B starts a cast (ID 38753) trial
+[2026-12-11 12:31:08.122] [info] [t55116] [test-path] B (cast (ID 38753)) holds at its first CastAliasSpellVisitor call, starting A
+[2026-12-11 12:31:08.122] [info] [t57492] [test-path] A enters ID 12046 (B is holding): list write lock, then alias array write lock
+[2026-12-11 12:31:08.122] [info] [t57492] [test-path] A fill returned after 0 ms
+[2026-12-11 12:31:08.122] [info] [t57492] [test-path] A removed the test alias instance (ID 12047)
+[2026-12-11 12:31:08.425] [info] [t55116] [test-path] B resumes after 303 ms (A entered)
+[2026-12-11 12:31:08.426] [info] [t55116] [test-path] B cast (ID 38753) returned after 303 ms (held once)
+[2026-12-11 12:31:10.940] [info] [t15080] [test-path] B starts a package (ID 12057 -> 12721) trial
+[2026-12-11 12:31:10.940] [info] [t15080] [test-path] B (package (ID 12057 -> 12721)) holds at the plugin's package search with the alias array read lock, starting A
+[2026-12-11 12:31:10.940] [info] [t57756] [test-path] A enters ID 12046 (B is holding): list write lock, then alias array write lock
+[2026-12-11 12:31:11.242] [info] [t15080] [test-path] B resumes after 302 ms (A entered)
+[2026-12-11 12:31:11.243] [info] [t57756] [test-path] A fill returned after 303 ms
+[2026-12-11 12:31:11.243] [info] [t15080] [test-path] B package search result FE00080B
+[2026-12-11 12:31:11.243] [info] [t15080] [test-path] B package (ID 12057 -> 12721) returned after 303 ms (held once)
+[2026-12-11 12:31:11.243] [info] [t57756] [test-path] A removed the test alias instance (ID 12047)
+[2026-12-11 12:31:13.803] [info] [t52508] [test-path] B starts a dispel (ID 38754) trial
+[2026-12-11 12:31:13.803] [info] [t52508] [test-path] B (dispel (ID 38754)) holds at its first DispelAliasSpellVisitor call, starting A
+[2026-12-11 12:31:13.803] [info] [t58616] [test-path] A enters ID 12046 (B is holding): list write lock, then alias array write lock
+[2026-12-11 12:31:13.803] [info] [t58616] [test-path] A fill returned after 0 ms
+[2026-12-11 12:31:13.803] [info] [t58616] [test-path] A removed the test alias instance (ID 12047)
+[2026-12-11 12:31:14.106] [info] [t52508] [test-path] B resumes after 302 ms (A entered)
+[2026-12-11 12:31:14.106] [info] [t52508] [test-path] B dispel (ID 38754) returned after 302 ms (held once)
+[2026-12-11 12:31:16.671] [info] [t18200] [test-path] B starts a cast (ID 38753) trial
+[2026-12-11 12:31:16.671] [info] [t18200] [test-path] B (cast (ID 38753)) holds at its first CastAliasSpellVisitor call, starting A
+[2026-12-11 12:31:16.671] [info] [t49316] [test-path] A enters ID 12046 (B is holding): list write lock, then alias array write lock
+[2026-12-11 12:31:16.671] [info] [t49316] [test-path] A fill returned after 0 ms
+[2026-12-11 12:31:16.671] [info] [t49316] [test-path] A removed the test alias instance (ID 12047)
+[2026-12-11 12:31:16.974] [info] [t18200] [test-path] B resumes after 302 ms (A entered)
+[2026-12-11 12:31:16.974] [info] [t18200] [test-path] B cast (ID 38753) returned after 302 ms (held once)
+[2026-12-11 12:31:19.488] [info] [t50580] [test-path] B starts a package (ID 12057 -> 12721) trial
+[2026-12-11 12:31:19.488] [info] [t50580] [test-path] B (package (ID 12057 -> 12721)) holds at the plugin's package search with the alias array read lock, starting A
+[2026-12-11 12:31:19.488] [info] [t56064] [test-path] A enters ID 12046 (B is holding): list write lock, then alias array write lock
+[2026-12-11 12:31:19.791] [info] [t50580] [test-path] B resumes after 302 ms (A entered)
+[2026-12-11 12:31:19.791] [info] [t56064] [test-path] A fill returned after 303 ms
+[2026-12-11 12:31:19.791] [info] [t56064] [test-path] A removed the test alias instance (ID 12047)
+[2026-12-11 12:31:19.791] [info] [t50580] [test-path] B package search result FE00080B
+[2026-12-11 12:31:19.791] [info] [t50580] [test-path] B package (ID 12057 -> 12721) returned after 303 ms (held once)
+[2026-12-11 12:31:22.404] [info] [t40516] [test-path] B starts a dispel (ID 38754) trial
+[2026-12-11 12:31:22.404] [info] [t40516] [test-path] B (dispel (ID 38754)) holds at its first DispelAliasSpellVisitor call, starting A
+[2026-12-11 12:31:22.404] [info] [t57420] [test-path] A enters ID 12046 (B is holding): list write lock, then alias array write lock
+[2026-12-11 12:31:22.404] [info] [t57420] [test-path] A fill returned after 0 ms
+[2026-12-11 12:31:22.404] [info] [t57420] [test-path] A removed the test alias instance (ID 12047)
+[2026-12-11 12:31:22.707] [info] [t40516] [test-path] B resumes after 302 ms (A entered)
+[2026-12-11 12:31:22.707] [info] [t40516] [test-path] B dispel (ID 38754) returned after 302 ms (held once)
+[2026-12-11 12:31:25.221] [info] [t18904] [test-path] B starts a cast (ID 38753) trial
+[2026-12-11 12:31:25.221] [info] [t18904] [test-path] B (cast (ID 38753)) holds at its first CastAliasSpellVisitor call, starting A
+[2026-12-11 12:31:25.221] [info] [t58640] [test-path] A enters ID 12046 (B is holding): list write lock, then alias array write lock
+[2026-12-11 12:31:25.221] [info] [t58640] [test-path] A fill returned after 0 ms
+[2026-12-11 12:31:25.221] [info] [t58640] [test-path] A removed the test alias instance (ID 12047)
+[2026-12-11 12:31:25.523] [info] [t18904] [test-path] B resumes after 302 ms (A entered)
+[2026-12-11 12:31:25.524] [info] [t18904] [test-path] B cast (ID 38753) returned after 302 ms (held once)
+[2026-12-11 12:31:28.089] [info] [t47824] [test-path] B starts a package (ID 12057 -> 12721) trial
+[2026-12-11 12:31:28.089] [info] [t47824] [test-path] B (package (ID 12057 -> 12721)) holds at the plugin's package search with the alias array read lock, starting A
+[2026-12-11 12:31:28.089] [info] [t59028] [test-path] A enters ID 12046 (B is holding): list write lock, then alias array write lock
+[2026-12-11 12:31:28.391] [info] [t47824] [test-path] B resumes after 302 ms (A entered)
+[2026-12-11 12:31:28.393] [info] [t59028] [test-path] A fill returned after 303 ms
+[2026-12-11 12:31:28.393] [info] [t59028] [test-path] A removed the test alias instance (ID 12047)
+[2026-12-11 12:31:28.394] [info] [t47824] [test-path] B package search result FE00080B
+[2026-12-11 12:31:28.394] [info] [t47824] [test-path] B package (ID 12057 -> 12721) returned after 304 ms (held once)
+[2026-12-11 12:31:30.907] [info] [t52800] [test-path] B starts a dispel (ID 38754) trial
+[2026-12-11 12:31:30.907] [info] [t52800] [test-path] B (dispel (ID 38754)) holds at its first DispelAliasSpellVisitor call, starting A
+[2026-12-11 12:31:30.907] [info] [t45792] [test-path] A enters ID 12046 (B is holding): list write lock, then alias array write lock
+[2026-12-11 12:31:30.907] [info] [t45792] [test-path] A fill returned after 0 ms
+[2026-12-11 12:31:30.907] [info] [t45792] [test-path] A removed the test alias instance (ID 12047)
+[2026-12-11 12:31:31.209] [info] [t52800] [test-path] B resumes after 302 ms (A entered)
+[2026-12-11 12:31:31.209] [info] [t52800] [test-path] B dispel (ID 38754) returned after 302 ms (held once)
+[2026-12-11 12:31:33.826] [info] [t20028] [test-path] B starts a cast (ID 38753) trial
+[2026-12-11 12:31:33.826] [info] [t20028] [test-path] B (cast (ID 38753)) holds at its first CastAliasSpellVisitor call, starting A
+[2026-12-11 12:31:33.826] [info] [t46888] [test-path] A enters ID 12046 (B is holding): list write lock, then alias array write lock
+[2026-12-11 12:31:33.826] [info] [t46888] [test-path] A fill returned after 0 ms
+[2026-12-11 12:31:33.826] [info] [t46888] [test-path] A removed the test alias instance (ID 12047)
+[2026-12-11 12:31:34.128] [info] [t20028] [test-path] B resumes after 302 ms (A entered)
+[2026-12-11 12:31:34.128] [info] [t20028] [test-path] B cast (ID 38753) returned after 302 ms (held once)
+[2026-12-11 12:31:36.593] [info] [t55424] [test-path] B starts a package (ID 12057 -> 12721) trial
+[2026-12-11 12:31:36.593] [info] [t55424] [test-path] B (package (ID 12057 -> 12721)) holds at the plugin's package search with the alias array read lock, starting A
+[2026-12-11 12:31:36.593] [info] [t40628] [test-path] A enters ID 12046 (B is holding): list write lock, then alias array write lock
+[2026-12-11 12:31:36.895] [info] [t55424] [test-path] B resumes after 302 ms (A entered)
+[2026-12-11 12:31:36.896] [info] [t40628] [test-path] A fill returned after 302 ms
+[2026-12-11 12:31:36.896] [info] [t40628] [test-path] A removed the test alias instance (ID 12047)
+[2026-12-11 12:31:36.896] [info] [t55424] [test-path] B package search result FE00080B
+[2026-12-11 12:31:36.896] [info] [t55424] [test-path] B package (ID 12057 -> 12721) returned after 303 ms (held once)

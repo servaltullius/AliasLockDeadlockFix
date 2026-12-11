@@ -1,0 +1,9 @@
+[2026-12-11 12:28:33.191] [info] [t53288] Runtime 1.5.97.0
+[2026-12-11 12:28:33.192] [info] [t53288] [General] EnableFix=false
+[2026-12-11 12:28:33.253] [info] [t53288] [test] TEST BUILD. ArmPlugin=AliasLockDeadlockFixTest.esp ArmLocalFormID=0x800 EffectLocalFormID=0x802 FillQuestLocalFormID=0x804 RendezvousTimeoutMs=15000 AfterEnterHoldMs=300 WatchdogMs=5000
+[2026-12-11 12:28:33.254] [info] [t53288] [test-path] PathArmLocalFormID=0x806 FillQuestLocalFormID=0x804 in AliasLockDeadlockFixTest.esp
+[2026-12-11 12:28:33.254] [info] [t53288] [test] vanilla mode: engine code unchanged; EventRelayFunctor vtable (ID 217029) slot 1 (ID 54030) wrapped, unwind info found
+[2026-12-11 12:28:33.254] [info] [t53288] [test] reproduction hooks installed (thread A calls ID 12046/12047, watchdog 5000 ms)
+[2026-12-11 12:28:33.254] [info] [t53288] [test-path] path reproduction installed (vanilla mode): visitor vtables (ID 207685/207687) slot 1 wrapped, ID 12721+0x3B LockForRead call wrapped
+[2026-12-11 12:28:36.347] [info] [t36600] [test] arm global FE000800, test effect FE000802, fill quest FE000804 from AliasLockDeadlockFixTest.esp
+[2026-12-11 12:28:36.347] [info] [t36600] [test-path] path arm global FE000806, fill quest FE000804

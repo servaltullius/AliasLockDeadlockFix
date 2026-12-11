@@ -19,14 +19,15 @@ namespace aldf::test::paths
 {
     struct Sites
     {
-        std::uintptr_t castVisitorVtable;    // ID 207685, CastAliasSpellVisitor
-        std::uintptr_t dispelVisitorVtable;  // ID 207687, DispelAliasSpellVisitor
-        std::uintptr_t castAliasSpells;      // ID 38753
-        std::uintptr_t dispelAliasSpells;    // ID 38754
-        std::uintptr_t packageSearch;        // ID 12057
-        std::uintptr_t packageLockCall;      // ID 12721+0x3B, its call of BSReadWriteLock::LockForRead
-        std::uintptr_t addAlias;             // ID 12046
-        std::uintptr_t removeAlias;          // ID 12047
+        // IDs are SE 1.5.97 / AE.
+        std::uintptr_t castVisitorVtable;    // 260834 / 207685, CastAliasSpellVisitor
+        std::uintptr_t dispelVisitorVtable;  // 260835 / 207687, DispelAliasSpellVisitor
+        std::uintptr_t castAliasSpells;      // 37804 / 38753
+        std::uintptr_t dispelAliasSpells;    // 37805 / 38754
+        std::uintptr_t packageSearch;        // 11918 / 12057
+        std::uintptr_t packageLockCall;      // 12586+0x3B / 12721+0x3B, its call of LockForRead; 0 if the function did not match
+        std::uintptr_t addAlias;             // 11907 / 12046
+        std::uintptr_t removeAlias;          // 11908 / 12047
     };
 
     // Vanilla mode replaces the call at ID 12721+0x3B through the trampoline.

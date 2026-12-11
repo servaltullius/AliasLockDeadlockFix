@@ -39,8 +39,9 @@ namespace aldf::test
         RemoveAlias removeAlias{ nullptr };
         std::atomic<RE::TESQuest*> fillQuest{ nullptr };
         std::uintptr_t eventRelayFunctorVtable{ 0 };
-        std::uintptr_t iteratorCallReturn{ 0 };  // vanilla mode: ID 12720+0x6A
-        VisitAlias originalVisit{ nullptr };     // vanilla mode: ID 54030, the vtable slot's original target
+        std::uintptr_t iteratorCallReturn{ 0 };       // vanilla mode: SE 12585+0x7A / AE 12720+0x6A
+        std::ptrdiff_t iteratorLockStackOffset{ 0 };  // vanilla mode: SE 0x60 / AE 0x40
+        VisitAlias originalVisit{ nullptr };          // vanilla mode: the vtable slot's original target
 
         // One trial: B announces it holds the alias array read lock, A announces it is about to take the list lock.
         std::atomic_bool trialActive{ false };  // one armed relay at a time
@@ -221,9 +222,11 @@ namespace aldf::test
             if (!event || !player || event->target.get() != player || trialActive.exchange(true)) {
                 return originalVisit(functor, alias);
             }
-            // ID 12720 keeps &array->lock at [rsp+0x40], and its call put the return address just below its rsp.
+            // The iterator keeps &array->lock at [rsp+iteratorLockStackOffset], and its call put the return address
+            // just below its rsp.
             std::uintptr_t lock = 0;
-            std::memcpy(&lock, static_cast<const std::byte*>(_AddressOfReturnAddress()) + 8 + 0x40, sizeof(lock));
+            std::memcpy(&lock, static_cast<const std::byte*>(_AddressOfReturnAddress()) + 8 + iteratorLockStackOffset,
+                sizeof(lock));
             const auto* array = reinterpret_cast<const RE::ExtraAliasInstanceArray*>(lock - 0x28);
             int expected = 0;
             for (const auto* entry : array->aliases) {  // stable: ID 12720 holds the read lock
@@ -325,6 +328,7 @@ namespace aldf::test
         REL::Relocation<std::uintptr_t> vtable{ RE::VTABLE_SkyrimVM__EventRelayFunctor[0] };
         eventRelayFunctorVtable = vtable.address();
         iteratorCallReturn = sites.iteratorCallReturn;
+        iteratorLockStackOffset = sites.iteratorLockStackOffset;
         addAlias = reinterpret_cast<AddAlias>(sites.addAlias);
         removeAlias = reinterpret_cast<RemoveAlias>(sites.removeAlias);
         std::thread{ Watchdog }.detach();  // before any write: if it throws, nothing is patched
