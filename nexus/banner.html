@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Quest Alias Freeze Fix - SKSE</title>
+<style>
+  html, body { margin: 0; padding: 0; }
+  body {
+    width: 1920px; height: 1080px; overflow: hidden;
+    background: radial-gradient(ellipse at 30% 20%, #23262e 0%, #15171c 55%, #0e0f12 100%);
+    font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif; color: #e8e6e1;
+  }
+  .wrap { position: absolute; inset: 0; display: grid; grid-template-columns: 860px 1fr; align-items: center; padding: 0 110px; }
+  h1 { font-size: 96px; line-height: 1.02; margin: 0 0 26px; font-weight: 700; letter-spacing: -1px; }
+  h1 .accent { color: #d9b26a; }
+  .tag { font-size: 34px; color: #b9b5ad; margin: 0 0 44px; line-height: 1.35; }
+  .chips { display: flex; flex-wrap: wrap; gap: 14px; }
+  .chip { font-size: 26px; padding: 10px 20px; border: 2px solid #3a3d45; border-radius: 10px; color: #d6d2ca; background: #1b1d22; }
+  .chip.strong { border-color: #d9b26a; color: #f0d9a8; }
+  svg text { font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div>
+    <h1>Quest Alias<br><span class="accent">Freeze Fix</span></h1>
+    <p class="tag">Removes a vanilla engine deadlock that freezes the game when a quest fills an alias while alias events, spells or AI packages run on the same reference.</p>
+    <div class="chips">
+      <span class="chip strong">SKSE plugin</span>
+      <span class="chip">No ESP</span>
+      <span class="chip">SE 1.5.97</span>
+      <span class="chip">AE 1.6.1170</span>
+      <span class="chip">AE 1.7.104</span>
+    </div>
+  </div>
+  <svg viewBox="0 0 860 760" width="860" height="760" aria-label="Lock order diagram">
+    <defs>
+      <marker id="red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#d36b5e"/></marker>
+      <marker id="grey" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#8f949e"/></marker>
+      <marker id="green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#7fb77e"/></marker>
+    </defs>
+
+    <!-- Before -->
+    <text x="20" y="46" font-size="30" fill="#d36b5e" font-weight="700">Vanilla: each thread waits for the other</text>
+    <rect x="20" y="80" width="250" height="96" rx="14" fill="#1d2026" stroke="#4a4e57" stroke-width="2"/>
+    <text x="145" y="120" font-size="26" fill="#e8e6e1" text-anchor="middle" font-weight="600">Quest fills</text>
+    <text x="145" y="154" font-size="26" fill="#e8e6e1" text-anchor="middle" font-weight="600">an alias</text>
+    <rect x="590" y="80" width="250" height="96" rx="14" fill="#1d2026" stroke="#4a4e57" stroke-width="2"/>
+    <text x="715" y="120" font-size="26" fill="#e8e6e1" text-anchor="middle" font-weight="600">Alias event,</text>
+    <text x="715" y="154" font-size="26" fill="#e8e6e1" text-anchor="middle" font-weight="600">spell or package</text>
+    <rect x="300" y="218" width="260" height="66" rx="12" fill="#2a2023" stroke="#d36b5e" stroke-width="2"/>
+    <text x="430" y="260" font-size="25" fill="#f2c9c2" text-anchor="middle">extra data lock</text>
+    <rect x="300" y="320" width="260" height="66" rx="12" fill="#2a2023" stroke="#d36b5e" stroke-width="2"/>
+    <text x="430" y="362" font-size="25" fill="#f2c9c2" text-anchor="middle">alias list lock</text>
+    <path d="M145 176 C 160 240, 230 251, 296 251" stroke="#8f949e" stroke-width="3" fill="none" marker-end="url(#grey)"/>
+    <text x="176" y="214" font-size="20" fill="#8f949e">holds</text>
+    <path d="M145 176 C 140 320, 220 353, 296 353" stroke="#d36b5e" stroke-width="3" stroke-dasharray="9 7" fill="none" marker-end="url(#red)"/>
+    <text x="70" y="330" font-size="20" fill="#d36b5e">waits</text>
+    <path d="M715 176 C 700 300, 640 353, 564 353" stroke="#8f949e" stroke-width="3" fill="none" marker-end="url(#grey)"/>
+    <text x="724" y="300" font-size="20" fill="#8f949e">holds</text>
+    <path d="M715 176 C 720 230, 640 251, 564 251" stroke="#d36b5e" stroke-width="3" stroke-dasharray="9 7" fill="none" marker-end="url(#red)"/>
+    <text x="736" y="226" font-size="20" fill="#d36b5e">waits</text>
+
+    <line x1="20" y1="430" x2="840" y2="430" stroke="#2c2f36" stroke-width="2"/>
+
+    <!-- After -->
+    <text x="20" y="490" font-size="30" fill="#7fb77e" font-weight="700">With the fix: copy under the lock, run after it</text>
+    <rect x="20" y="526" width="250" height="80" rx="14" fill="#1d2026" stroke="#4a4e57" stroke-width="2"/>
+    <text x="145" y="575" font-size="24" fill="#e8e6e1" text-anchor="middle">copy alias list</text>
+    <rect x="305" y="526" width="250" height="80" rx="14" fill="#1d2026" stroke="#4a4e57" stroke-width="2"/>
+    <text x="430" y="575" font-size="24" fill="#e8e6e1" text-anchor="middle">release lock</text>
+    <rect x="590" y="526" width="250" height="80" rx="14" fill="#1d2026" stroke="#7fb77e" stroke-width="2"/>
+    <text x="715" y="560" font-size="24" fill="#e8e6e1" text-anchor="middle">events, spells,</text>
+    <text x="715" y="590" font-size="24" fill="#e8e6e1" text-anchor="middle">package checks</text>
+    <line x1="272" y1="566" x2="300" y2="566" stroke="#7fb77e" stroke-width="3" marker-end="url(#green)"/>
+    <line x1="557" y1="566" x2="585" y2="566" stroke="#7fb77e" stroke-width="3" marker-end="url(#green)"/>
+    <text x="20" y="670" font-size="24" fill="#b9b5ad">Same order, same aliases. Forced overlap tests:</text>
+    <text x="20" y="708" font-size="24" fill="#b9b5ad">every runtime froze without the fix, none froze with it.</text>
+  </svg>
+</div>
+</body>
+</html>
