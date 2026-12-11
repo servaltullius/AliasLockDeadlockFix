@@ -1,0 +1,15 @@
+[2026-12-11 09:02:51.800] [info] [t19312] Runtime 1.6.1170.0
+[2026-12-11 09:02:51.801] [info] [t19312] [General] EnableFix=false
+[2026-12-11 09:02:51.801] [info] [t19312] [test] TEST BUILD. ArmPlugin=AliasLockDeadlockFixTest.esp ArmLocalFormID=0x800 EffectLocalFormID=0x802 FillQuestLocalFormID=0x804 RendezvousTimeoutMs=15000 AfterEnterHoldMs=300 WatchdogMs=5000
+[2026-12-11 09:02:51.801] [info] [t19312] [test-path] PathArmLocalFormID=0x806 FillQuestLocalFormID=0x804 in AliasLockDeadlockFixTest.esp
+[2026-12-11 09:02:51.801] [info] [t19312] [test] vanilla mode: engine code unchanged; EventRelayFunctor vtable (ID 217029) slot 1 (ID 54030) wrapped, unwind info found
+[2026-12-11 09:02:51.801] [info] [t19312] [test] reproduction hooks installed (thread A calls ID 12046/12047, watchdog 5000 ms)
+[2026-12-11 09:02:51.802] [info] [t19312] [test-path] path reproduction installed (vanilla mode): visitor vtables (ID 207685/207687) slot 1 wrapped, ID 12721+0x3B LockForRead call wrapped
+[2026-12-11 09:03:44.498] [info] [t56916] [test] arm global FEFE2800, test effect FEFE2802, fill quest FEFE2804 from AliasLockDeadlockFixTest.esp
+[2026-12-11 09:03:44.498] [info] [t56916] [test-path] path arm global FEFE2806, fill quest FEFE2804
+[2026-12-11 09:05:27.700] [info] [t22016] [test-path] B starts a package (ID 12057 -> 12721) trial
+[2026-12-11 09:05:27.701] [info] [t22016] [test-path] B (package (ID 12057 -> 12721)) holds at ID 12721 with the alias array read lock, starting A
+[2026-12-11 09:05:27.702] [info] [t39448] [test-path] A enters ID 12046 (B is holding): list write lock, then alias array write lock
+[2026-12-11 09:05:28.003] [info] [t22016] [test-path] B resumes after 302 ms (A entered)
+[2026-12-11 09:05:33.061] [error] [t20864] [test-path] DEADLOCK suspected: B (thread 22016) has not returned 5058 ms after its hold ended
+[2026-12-11 09:05:33.062] [error] [t20864] [test-path] DEADLOCK suspected: A (thread 39448) has been inside ID 12046 for 5359 ms

@@ -1,0 +1,11 @@
+# SkyrimDiag analyzer CLI (same file as results/vanilla-vtable/analyzer.txt: Tullius_ctd_loger PR #458 worktree build-win/bin,
+# analyzer_build 9879459dde310bf5) on the six hang dumps of the e3e7f9f rerun.
+# Command: SkyrimDiagDumpToolCli.exe <dump> --out-dir <dir> --lang ko --no-online-symbols
+# The dumps were written by the installed helper Tullius_ctd_loger_v0.2.83-rc8, not the PR #458 test helper used for vanilla-vtable/.
+
+vanilla relay run 1: SkyrimDiag_Hang_20261211_083919_713.dmp state_id=freeze_ambiguous main_thread_wait=engine_wait bucket=HANG1-e7bdbe23b78d5ed4 os_lock_cycle_proven=False
+vanilla relay run 2: SkyrimDiag_Hang_20261211_084752_978.dmp state_id=freeze_ambiguous main_thread_wait=engine_wait bucket=HANG1-e7bdbe23b78d5ed4 os_lock_cycle_proven=False
+vanilla relay run 3: SkyrimDiag_Hang_20261211_085335_677.dmp state_id=freeze_ambiguous main_thread_wait=engine_wait bucket=HANG1-e7bdbe23b78d5ed4 os_lock_cycle_proven=False
+vanilla dispel (ID 38754): SkyrimDiag_Hang_20261211_085737_818.dmp state_id=freeze_candidate main_thread_wait=plugin_wait bucket=HANG1-0b7895f2db6dcd51 os_lock_cycle_proven=False
+vanilla cast (ID 38753): SkyrimDiag_Hang_20261211_090144_658.dmp state_id=freeze_ambiguous main_thread_wait=engine_wait bucket=HANG1-e7bdbe23b78d5ed4 os_lock_cycle_proven=False
+vanilla package (ID 12057 -> 12721): SkyrimDiag_Hang_20261211_090539_330.dmp state_id=freeze_ambiguous main_thread_wait=engine_wait bucket=HANG1-b6be5077feae41f0 os_lock_cycle_proven=False

@@ -52,6 +52,17 @@
 
 열의 뜻(`run_path_trials.py`): `met`·`a_returned`·`a_removed`·`deadlock_logged`·`main_thread_ok`·`hung`은 위와 같다. `b_returned`는 B가 부른 엔진 함수가 돌아왔음, `a_blocked_ms`는 A의 12046 호출 시간, `effect_before`/`effect_after`는 플레이어가 `ALDF_PathEffect`를 가졌는지, `start_delta`/`finish_delta`는 `OnEffectStart`/`OnEffectFinish` 수, `package`는 패키지 검색 결과다. `ok`는 수정 모드에서 멈추지 않았고, 만났고, 모두 반환했고, 종류별 결과(시전: 능력이 생기고 시작 1건, 해제: 능력이 없어지고 종료 1건, 패키지: `ALDF_PathPackage` 반환)가 맞음을 뜻한다.
 
+## rerun-e3e7f9f/ — 공개 커밋 `e3e7f9f`의 시험 빌드로 다시 돌린 시험 (2026-12-11 08:36~09:21)
+
+`e3e7f9f`에서 시험 장치가 바뀐 뒤 위 시험을 다시 돌렸다. 시험용 DLL은 그 커밋의 깨끗한 작업 트리에서 `build.cmd test`로 만들었다. SkyrimDiag 헬퍼는 설치판 rc8이다.
+
+- `vanilla-relay.tsv`, `vanilla-relay-run1~3.plugin.log`: 바닐라 모드 이벤트 중계(vtable 장치). 실행마다 1회 시행했고 매번 게임을 다시 띄웠다.
+- `vanilla-paths.tsv`, `vanilla-dispel-run1.plugin.log`, `vanilla-cast-run1.plugin.log`, `vanilla-package-run1.plugin.log`: 바닐라 모드 나머지 세 경로. 실행마다 1회 시행했다.
+- `fixed-relay-20.tsv`, `fixed-paths-30.tsv`, `fixed.plugin.log`: 수정 모드 한 실행에서 이벤트 중계 20회를 돌리고 이어서 해제·시전·패키지 10라운드 30회를 돌렸다. 플러그인 로그는 실행 전체다.
+- `analyzer.txt`: 바닐라 덤프 6개를 SkyrimDiag 분석기 CLI로 돌린 판정. 덤프 파일은 저장소에 넣지 않았다.
+
+`fixed-paths-30.tsv`의 `ms_to_b_return`은 실행기가 무장 호출이 돌아온 뒤부터 잰 값이다. 무장 호출이 늦게 돌아오면 작게 나온다(패키지 시행 6·18의 8ms). B가 실제로 엔진 함수에서 돌아오기까지 걸린 시간은 플러그인 로그의 `returned after`에 있다(그 두 시행은 305ms, 302ms).
+
 ## harness-iterations/ — 재현 장치를 다듬던 단계 (최종 결과에 넣지 않음)
 
 - `iteration1-papyrus-start-then-cast.tsv`: A를 Papyrus `Quest.Start`로, B를 `Spell.Cast`로 촉발했다. A가 붙잡혀 있는 동안 B가 출발하지 못했다(23:57).
