@@ -5,13 +5,17 @@
 ## 모드 이름
 
 ```text
-Alias Lock Deadlock Fix
+Quest Alias Freeze Fix - SKSE
 ```
 
-## 요약 (Brief overview 칸)
+이름에 "Freeze"를 넣은 이유: 넥서스 검색은 이름(`name`, `nameStemmed`), 본문, 태그로만 맞추고 요약은 검색하지 않는다(v2 GraphQL `ModsFilter`, 2026-12-11 확인). 플레이어는 "freeze"로 찾는다. 이름을 띄어 쓴 것도 단어 단위 검색 때문이다. DLL과 GitHub 이름은 `AliasLockDeadlockFix` 그대로다.
+
+## 요약 (Short description 칸)
+
+목록에서는 요약이 약 240자에서 잘리므로 240자 안에 끝낸다(아래는 231자).
 
 ```text
-SKSE plugin that removes a vanilla engine deadlock (a permanent freeze) between a quest filling an alias and alias events, alias spells or alias AI packages on the same reference. No ESP. SE 1.5.97, AE 1.6.1170 and AE 1.7.104 tested; other AE 1.6.x patched only when the code matches.
+Fixes one specific vanilla engine deadlock (permanent freeze, not CTD) when a quest fills an alias while alias events, spells, or AI packages run on the same reference. No ESP. Tested on SE 1.5.97, AE 1.6.1170, and 1.7.104 (no VR).
 ```
 
 ## 분류와 태그 제안
@@ -22,7 +26,8 @@ SKSE plugin that removes a vanilla engine deadlock (a permanent freeze) between 
 ## 본문 (Description 칸, BBCode)
 
 ```bbcode
-[size=5][b]Alias Lock Deadlock Fix[/b][/size]
+[size=5][b]Quest Alias Freeze Fix - SKSE[/b][/size]
+[i]DLL and GitHub name: AliasLockDeadlockFix[/i]
 
 An SKSE plugin that removes one specific [b]vanilla engine deadlock[/b]: a permanent freeze where the game stops responding (audio may keep playing, the game uses almost no CPU) and only killing the process gets you out.
 
